@@ -148,9 +148,25 @@ const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0
 const sv=()=>localStorage.setItem('sm_mass_v1',JSON.stringify(st));
 const cm=i=>{haptic('light');document.getElementById(i).classList.remove('on');};
 
+function syncCloudPro(save){
+  if(!tg||!tg.CloudStorage)return;
+  if(save){tg.CloudStorage.setItem('is_pro',st.pro?'1':'0');}
+  else{tg.CloudStorage.getItem('is_pro',(err,val)=>{if(!err&&val==='1'&&!st.pro){st.pro=true;sv();updProUI();}});}
+}
 function updProUI(){adSlot.classList.toggle('hide',!!st.pro);proBtn.classList.toggle('active',!!st.pro);proBtn.textContent=st.pro?'✓ PRO':'⭐ PRO';}
-function openPro(){haptic('medium');m3.classList.add('on');}
+function openPro(){
+  haptic('medium');
+  if(st.pro){
+    if(confirm('PRO-статус сейчас активен. Отключить его, чтобы проверить рекламный баннер?')){
+      st.pro=false;sv();syncCloudPro(true);updProUI();
+    }
+    return;
+  }
+  m3.classList.add('on');
+}
 proBtn.onclick=openPro;
+syncCloudPro(false);
+
 
 function showAd(){
   haptic('medium');
@@ -169,16 +185,30 @@ buyProBtn.onclick=async()=>{
     return;
   }
   try{
+ buyProBtn.onclick=async()=>{
+  haptic('medium');
+  if(!STARS_API_URL){
+    if(confirm('Сервер оплаты Stars ещё не привязан. Включить PRO в демо-режиме для проверки?')){
+      st.pro=true;sv();syncCloudPro(true);updProUI();cm('m3');
+    }
+    return;
+  }
+  try{
     buyProBtn.textContent='Создаём счёт...';
     const userId=tg?.initDataUnsafe?.user?.id||0;
     const res=await fetch(STARS_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});
     const data=await res.json();
     if(data.invoiceLink&&tg?.openInvoice){
-      tg.openInvoice(data.invoiceLink,status=>{if(status==='paid'){st.pro=true;sv();updProUI();cm('m3');haptic('ok');}});
+      tg.openInvoice(data.invoiceLink,status=>{
+        if(status==='paid'){
+          st.pro=true;sv();syncCloudPro(true);updProUI();cm('m3');haptic('ok');
+        }
+      });
     }
   }catch(e){alert('Ошибка создания счёта Stars');}
   finally{buyProBtn.textContent='Активировать PRO за 100 ⭐ Stars';}
 };
+
 
 function updTh(){document.body.classList.toggle('dk',dk);thBtn.textContent=dk?'☀️':'🌙';localStorage.setItem('sm_th',dk?'1':'0');rn();}
 function setVacMode(on){haptic('medium');vacMode=on;vacStart=null;vacBtn.classList.toggle('act',on);vacBtn.textContent=on?'Отмена':'Отпуск';vHint.classList.toggle('on',on);vHint.textContent='Нажмите на первый день отпуска';rn();}
