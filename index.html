@@ -4,8 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Мой График и Зарплата</title>
-<script src="https://telegram.org"></script>
-<script src="https://adsgram.ai"></script>
+<script>
+[
+  ['https:/', 'telegram.org', 'js', 'telegram-web-app.js'].join('/'),
+  ['https:/', 'sad.adsgram.ai', 'js', 'sad.min.js'].join('/')
+].forEach(u => {
+  const s = document.createElement('script');
+  s.src = u;
+  s.async = false;
+  document.head.appendChild(s);
+});
+</script>
 
 <style>
 :root{
@@ -140,260 +149,353 @@ input,select,textarea{width:100%;padding:11px;border-radius:11px;border:1px soli
   <button class="bt" id="buyProBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-bottom:8px">Купить PRO за 100 ⭐</button>
   <button class="bt s" onclick="cm('m3')">Закрыть</button>
 </div></div>
+
 <script>
 const ADSGRAM_BLOCK_ID = 'int-66533';
 const STARS_API_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
 
-const tg=window.Telegram&&window.Telegram.WebApp;
-function lockTgWindow(){if(!tg)return;try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}}
-lockTgWindow();setTimeout(lockTgWindow,300);
+let tg = null;
+function initTg() {
+  tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return;
+  try {
+    tg.ready();
+    tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  } catch (e) {}
+}
+window.addEventListener('load', initTg);
+setTimeout(initTg, 300);
 
-const haptic=(type='light')=>{try{if(tg&&tg.HapticFeedback){if(type==='select')tg.HapticFeedback.selectionChanged();else if(type==='ok'||type==='err')tg.HapticFeedback.notificationOccurred(type==='ok'?'success':'error');else tg.HapticFeedback.impactOccurred(type);}}catch(e){}};
-const M={D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
-const defaultState={s:{},n:{},o:{},pro:false,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false}};
-let st=Object.assign({},defaultState,JSON.parse(localStorage.getItem('sm_mass_v1')||'{}'));
-if(!st.pay)st.pay=defaultState.pay;
+const haptic = (type = 'light') => {
+  try {
+    const w = window.Telegram && window.Telegram.WebApp;
+    if (w && w.HapticFeedback) {
+      if (type === 'select') w.HapticFeedback.selectionChanged();
+      else if (type === 'ok' || type === 'err') w.HapticFeedback.notificationOccurred(type === 'ok' ? 'success' : 'error');
+      else w.HapticFeedback.impactOccurred(type);
+    }
+  } catch (e) {}
+};
 
-let dk=localStorage.getItem('sm_th')?localStorage.getItem('sm_th')==='1':true;
-let cd=new Date(),sk='',pt=['D','D','V','V'],vacMode=false,vacStart=null,tx=0,ty=0,swiping=false,animLock=false;
-const fk=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-const sv=()=>localStorage.setItem('sm_mass_v1',JSON.stringify(st));
-const cm=i=>{haptic('light');document.getElementById(i).classList.remove('on');};
+const M = {D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
+const defaultState = {s:{},n:{},o:{},pro:false,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false}};
+let st = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('sm_mass_v1') || '{}'));
+if (!st.pay) st.pay = defaultState.pay;
 
-function syncCloudPro(save){
-  if(!tg||!tg.CloudStorage)return;
-  if(save){tg.CloudStorage.setItem('is_pro',st.pro?'1':'0');}
-  else{tg.CloudStorage.getItem('is_pro',(err,val)=>{if(!err&&val==='1'&&!st.pro){st.pro=true;sv();updProUI();}});}
+let dk = localStorage.getItem('sm_th') ? localStorage.getItem('sm_th') === '1' : true;
+let cd = new Date(), sk = '', pt = ['D','D','V','V'], vacMode = false, vacStart = null, tx = 0, ty = 0, swiping = false, animLock = false;
+const fk = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const sv = () => localStorage.setItem('sm_mass_v1', JSON.stringify(st));
+const cm = i => { haptic('light'); document.getElementById(i).classList.remove('on'); };
+
+function syncCloudPro(save) {
+  const w = window.Telegram && window.Telegram.WebApp;
+  if (!w || !w.CloudStorage) return;
+  if (save) { w.CloudStorage.setItem('is_pro', st.pro ? '1' : '0'); }
+  else { w.CloudStorage.getItem('is_pro', (err, val) => { if (!err && val === '1' && !st.pro) { st.pro = true; sv(); updProUI(); } }); }
 }
 
-function updProUI(){adSlot.classList.toggle('hide',!!st.pro);proBtn.classList.toggle('active',!!st.pro);proBtn.textContent=st.pro?'✓ PRO':'⭐ PRO';}
+function updProUI() {
+  adSlot.classList.toggle('hide', !!st.pro);
+  proBtn.classList.toggle('active', !!st.pro);
+  proBtn.textContent = st.pro ? '✓ PRO' : '⭐ PRO';
+}
 
-function openPro(){
+function openPro() {
   haptic('medium');
-  if(st.pro){
-    if(confirm('PRO-статус сейчас активен. Отключить его, чтобы проверить рекламный баннер?')){
-      st.pro=false;sv();syncCloudPro(true);updProUI();
+  if (st.pro) {
+    if (confirm('PRO-статус сейчас активен. Отключить его, чтобы проверить рекламный баннер?')) {
+      st.pro = false; sv(); syncCloudPro(true); updProUI();
     }
     return;
   }
   m3.classList.add('on');
 }
-proBtn.onclick=openPro;
-syncCloudPro(false);
+proBtn.onclick = openPro;
+window.addEventListener('load', () => syncCloudPro(false));
 
-function showAd(){
+function showAd() {
   haptic('medium');
-  if(window.Adsgram){
-    const AdController=window.Adsgram.init({blockId:ADSGRAM_BLOCK_ID});
-    AdController.show().then(()=>{haptic('ok');}).catch(e=>{console.log('Ad:',e);});
-  }else{
+  if (window.Adsgram) {
+    const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+    AdController.show().then(() => { haptic('ok'); }).catch(e => { console.log('Ad:', e); });
+  } else {
     alert('Рекламный модуль загружается.');
   }
 }
 
-buyProBtn.onclick=async()=>{
+buyProBtn.onclick = async () => {
   haptic('medium');
-  try{
-    buyProBtn.textContent='Создаём счёт...';
-    const userId=tg?.initDataUnsafe?.user?.id||0;
-    const res=await fetch(STARS_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});
-    const text=await res.text();
-    let data={};
-    try{data=JSON.parse(text);}catch(e){alert('Ошибка ответа: '+text);return;}
-    if(data.invoiceLink){
-      if(tg&&tg.openInvoice){
-        tg.openInvoice(data.invoiceLink,status=>{
-          if(status==='paid'){
-            st.pro=true;sv();syncCloudPro(true);updProUI();cm('m3');haptic('ok');
+  try {
+    buyProBtn.textContent = 'Создаём счёт...';
+    const w = window.Telegram && window.Telegram.WebApp;
+    const userId = w?.initDataUnsafe?.user?.id || 0;
+    const res = await fetch(STARS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId })
+    });
+    const text = await res.text();
+    let data = {};
+    try { data = JSON.parse(text); } catch (e) { alert('Ошибка ответа: ' + text); return; }
+    if (data.invoiceLink) {
+      if (w && w.openInvoice) {
+        w.openInvoice(data.invoiceLink, status => {
+          if (status === 'paid') {
+            st.pro = true; sv(); syncCloudPro(true); updProUI(); cm('m3'); haptic('ok');
           }
         });
-      }else{
-        window.open(data.invoiceLink,'_blank');
+      } else {
+        window.open(data.invoiceLink, '_blank');
       }
-    }else{
-      alert('Ответ сервера: '+text);
+    } else {
+      alert('Ответ сервера: ' + text);
     }
-  }catch(e){alert('Ошибка сети: '+e.message);}
-  finally{buyProBtn.textContent='Купить PRO за 100 ⭐';}
+  } catch (e) {
+    alert('Ошибка сети: ' + e.message);
+  } finally {
+    buyProBtn.textContent = 'Купить PRO за 100 ⭐';
+  }
 };
 
-function updTh(){document.body.classList.toggle('dk',dk);thBtn.textContent=dk?'☀️':'🌙';localStorage.setItem('sm_th',dk?'1':'0');rn();}
-function setVacMode(on){haptic('medium');vacMode=on;vacStart=null;vacBtn.classList.toggle('act',on);vacBtn.textContent=on?'Отмена':'Отпуск';vHint.classList.toggle('on',on);vHint.textContent='Нажмите на первый день отпуска';rn();}
-
-function applyVacRange(k1,k2){
-  const[y1,m1,d1]=k1.split('-').map(Number),[y2,m2,d2]=k2.split('-').map(Number);
-  let cur=new Date(y1,m1-1,d1),end=new Date(y2,m2-1,d2);
-  if(cur>end){const tmp=cur;cur=end;end=tmp;}
-  const keys=[];let hasBusy=false;const check=new Date(cur);
-  while(check<=end){const k=fk(check.getFullYear(),check.getMonth(),check.getDate());keys.push(k);const tp=st.s[k];if((tp&&tp!=='V'&&tp!=='U')||Number(st.o[k]||0)>0)hasBusy=true;check.setDate(check.getDate()+1);}
-  if(hasBusy&&!confirm('Заменить рабочие смены в этом периоде на отпуск?')){setVacMode(false);return;}
-  keys.forEach(k=>{st.s[k]='U';delete st.o[k];});sv();haptic('ok');setVacMode(false);
+function updTh() {
+  document.body.classList.toggle('dk', dk);
+  thBtn.textContent = dk ? '☀️' : '🌙';
+  localStorage.setItem('sm_th', dk ? '1' : '0');
+  rn();
 }
-function rn(){
-  const y=cd.getFullYear(),m=cd.getMonth();
-  const mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  mt.textContent=`${mn[m]} ${y}`;gr.innerHTML='';
-  const fd=new Date(y,m,1).getDay(),so=fd===0?6:fd-1,dm=new Date(y,m+1,0).getDate();
-  const t=new Date(),tk=fk(t.getFullYear(),t.getMonth(),t.getDate());
-  tdHint.style.display=(y!==t.getFullYear()||m!==t.getMonth())?'block':'none';
-  let d1=0,d2=0,d3=0,oh=0;
-  for(let i=0;i<so;i++)gr.innerHTML+='<div class="cl e"></div>';
-  for(let d=1;d<=dm;d++){
-    const k=fk(y,m,d),no=st.n[k],ov=Number(st.o[k]||0),tp=st.s[k];
-    if(tp==='D')d1++;if(tp==='N')d2++;if(tp==='S')d3++;oh+=ov;
-    const c=document.createElement('div');
-    let cls='cl'+(k===tk?' td':'')+(vacMode&&vacStart===k?' sel':'');
-    if(ov>0&&!tp)cls+=' tint-OT';else if(tp&&M[tp])cls+=` tint-${tp}`;
-    c.className=cls;
-    let inner=`<b style="font-size:13px">${d}</b>`;
-    if(tp&&M[tp]){inner+=`<span class="cl-ico">${M[tp][2]}</span>`;inner+=ov>0?`<span class="ot-tg">${M[tp][0]} +${ov}ч</span>`:`<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;}
-    else if(ov>0){inner+=`<span class="cl-ico">💰</span><span class="ot-tg">+${ov} ч</span>`;}
-    if(no)inner+=`<i class="dt"></i>`;
-    c.innerHTML=inner;
-    c.onclick=()=>{
+
+function setVacMode(on) {
+  haptic('medium');
+  vacMode = on;
+  vacStart = null;
+  vacBtn.classList.toggle('act', on);
+  vacBtn.textContent = on ? 'Отмена' : 'Отпуск';
+  vHint.classList.toggle('on', on);
+  vHint.textContent = 'Нажмите на первый день отпуска';
+  rn();
+}
+
+function applyVacRange(k1, k2) {
+  const [y1, m1, d1] = k1.split('-').map(Number), [y2, m2, d2] = k2.split('-').map(Number);
+  let cur = new Date(y1, m1 - 1, d1), end = new Date(y2, m2 - 1, d2);
+  if (cur > end) { const tmp = cur; cur = end; end = tmp; }
+  const keys = []; let hasBusy = false; const check = new Date(cur);
+  while (check <= end) {
+    const k = fk(check.getFullYear(), check.getMonth(), check.getDate());
+    keys.push(k);
+    const tp = st.s[k];
+    if ((tp && tp !== 'V' && tp !== 'U') || Number(st.o[k] || 0) > 0) hasBusy = true;
+    check.setDate(check.getDate() + 1);
+  }
+  if (hasBusy && !confirm('Заменить рабочие смены в этом периоде на отпуск?')) { setVacMode(false); return; }
+  keys.forEach(k => { st.s[k] = 'U'; delete st.o[k]; });
+  sv(); haptic('ok'); setVacMode(false);
+}
+
+function rn() {
+  const y = cd.getFullYear(), m = cd.getMonth();
+  const mn = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  mt.textContent = `${mn[m]} ${y}`;
+  gr.innerHTML = '';
+  const fd = new Date(y, m, 1).getDay(), so = fd === 0 ? 6 : fd - 1, dm = new Date(y, m + 1, 0).getDate();
+  const t = new Date(), tk = fk(t.getFullYear(), t.getMonth(), t.getDate());
+  tdHint.style.display = (y !== t.getFullYear() || m !== t.getMonth()) ? 'block' : 'none';
+  let d1 = 0, d2 = 0, d3 = 0, oh = 0;
+  for (let i = 0; i < so; i++) gr.innerHTML += '<div class="cl e"></div>';
+  for (let d = 1; d <= dm; d++) {
+    const k = fk(y, m, d), no = st.n[k], ov = Number(st.o[k] || 0), tp = st.s[k];
+    if (tp === 'D') d1++; if (tp === 'N') d2++; if (tp === 'S') d3++; oh += ov;
+    const c = document.createElement('div');
+    let cls = 'cl' + (k === tk ? ' td' : '') + (vacMode && vacStart === k ? ' sel' : '');
+    if (ov > 0 && !tp) cls += ' tint-OT'; else if (tp && M[tp]) cls += ` tint-${tp}`;
+    c.className = cls;
+    let inner = `<b style="font-size:13px">${d}</b>`;
+    if (tp && M[tp]) {
+      inner += `<span class="cl-ico">${M[tp][2]}</span>`;
+      inner += ov > 0 ? `<span class="ot-tg">${M[tp][0]} +${ov}ч</span>` : `<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
+    } else if (ov > 0) {
+      inner += `<span class="cl-ico">💰</span><span class="ot-tg">+${ov} ч</span>`;
+    }
+    if (no) inner += `<i class="dt"></i>`;
+    c.innerHTML = inner;
+    c.onclick = () => {
       haptic('light');
-      if(vacMode){if(!vacStart){vacStart=k;vHint.textContent=`Начало: ${d} ${mn[m]}. Нажмите последний день`;rn();}else applyVacRange(vacStart,k);return;}
-      sk=k;dT.textContent=`${d} ${mn[m]}`;nt.value=st.n[k]||'';otSub.classList.toggle('on',Boolean(st.o[k]));m1.classList.add('on');
+      if (vacMode) {
+        if (!vacStart) { vacStart = k; vHint.textContent = `Начало: ${d} ${mn[m]}. Нажмите последний день`; rn(); }
+        else applyVacRange(vacStart, k);
+        return;
+      }
+      sk = k; dT.textContent = `${d} ${mn[m]}`; nt.value = st.n[k] || ''; otSub.classList.toggle('on', Boolean(st.o[k])); m1.classList.add('on');
     };
     gr.appendChild(c);
   }
-  sD.textContent=d1;sN.textContent=d2;sS.textContent=d3;sT.textContent=d1+d2+d3;
-  const p=st.pay;
-  let basePay=p.mode==='hour'?((d1+d2)*Number(p.hLen||12)+d3*Number(p.sLen||24))*Number(p.rH||0):d1*Number(p.rD||0)+d2*Number(p.rN||0)+d3*Number(p.rS||0);
-  const extraPay=oh*Number(p.rO||0);
-  let gross=basePay+extraPay+Number(p.bonus||0);
-  let net=p.tax?Math.round(gross*0.87):gross;
-  let toPay=Math.max(0,net-Number(p.adv||0));
-  sTotalPay.textContent=`${toPay.toLocaleString('ru-RU')} ₽`;
-  sPaySub.textContent=Number(p.adv||0)>0?`Остаток (всего ${net.toLocaleString('ru-RU')} ₽) ✎`:(p.tax?'На руки (после 13%) ✎':'Итого за месяц ✎');
-  sExtra.textContent=`${oh} ч · ${extraPay.toLocaleString('ru-RU')} ₽`;
+  sD.textContent = d1; sN.textContent = d2; sS.textContent = d3; sT.textContent = d1 + d2 + d3;
+  const p = st.pay;
+  let basePay = p.mode === 'hour'
+    ? ((d1 + d2) * Number(p.hLen || 12) + d3 * Number(p.sLen || 24)) * Number(p.rH || 0)
+    : d1 * Number(p.rD || 0) + d2 * Number(p.rN || 0) + d3 * Number(p.rS || 0);
+  const extraPay = oh * Number(p.rO || 0);
+  let gross = basePay + extraPay + Number(p.bonus || 0);
+  let net = p.tax ? Math.round(gross * 0.87) : gross;
+  let toPay = Math.max(0, net - Number(p.adv || 0));
+  sTotalPay.textContent = `${toPay.toLocaleString('ru-RU')} ₽`;
+  sPaySub.textContent = Number(p.adv || 0) > 0
+    ? `Остаток (всего ${net.toLocaleString('ru-RU')} ₽) ✎`
+    : (p.tax ? 'На руки (после 13%) ✎' : 'Итого за месяц ✎');
+  sExtra.textContent = `${oh} ч · ${extraPay.toLocaleString('ru-RU')} ₽`;
 }
 
-function slideMonth(dir){
-  if(animLock)return;animLock=true;haptic('select');
-  const w=calBox.offsetWidth||340;
-  gr.style.transition='transform .22s var(--spring), opacity .18s ease';
-  gr.style.transform=`translateX(${dir>0?-w*0.45:w*0.45}px)`;gr.style.opacity='0';
-  setTimeout(()=>{
-    cd.setMonth(cd.getMonth()+dir);rn();
-    gr.style.transition='none';gr.style.transform=`translateX(${dir>0?w*0.45:-w*0.45}px)`;void gr.offsetWidth;
-    gr.style.transition='transform .3s var(--spring), opacity .24s ease';gr.style.transform='translateX(0)';gr.style.opacity='1';
-    setTimeout(()=>{animLock=false;},300);
-  },180);
+function slideMonth(dir) {
+  if (animLock) return;
+  animLock = true;
+  haptic('select');
+  const w = calBox.offsetWidth || 340;
+  gr.style.transition = 'transform .22s var(--spring), opacity .18s ease';
+  gr.style.transform = `translateX(${dir > 0 ? -w * 0.45 : w * 0.45}px)`;
+  gr.style.opacity = '0';
+  setTimeout(() => {
+    cd.setMonth(cd.getMonth() + dir);
+    rn();
+    gr.style.transition = 'none';
+    gr.style.transform = `translateX(${dir > 0 ? w * 0.45 : -w * 0.45}px)`;
+    void gr.offsetWidth;
+    gr.style.transition = 'transform .3s var(--spring), opacity .24s ease';
+    gr.style.transform = 'translateX(0)';
+    gr.style.opacity = '1';
+    setTimeout(() => { animLock = false; }, 300);
+  }, 180);
 }
 
-shareBtn.onclick=()=>{
+shareBtn.onclick = () => {
   haptic('medium');
-  const y=cd.getFullYear(),m=cd.getMonth(),mn=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],dm=new Date(y,m+1,0).getDate();
-  let lines=[`📅 Мой график на ${mn[m]} ${y}:`];
-  for(let d=1;d<=dm;d++){const k=fk(y,m,d),tp=st.s[k],ov=Number(st.o[k]||0);if((tp&&tp!=='V')||ov>0)lines.push(`${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')} — ${tp&&M[tp]?M[tp][2]+' '+M[tp][0]:''}${ov>0?' (+'+ov+'ч подработка)':''}`);}
-  if(lines.length===1)lines.push('Пока нет заполненных смен.');
-  const text=encodeURIComponent(lines.join('\n'));
-  const shareUrl='https://'+'t.me/share/url?url=&text='+text;
-  if(tg&&tg.openTelegramLink)tg.openTelegramLink(shareUrl);
-  else{navigator.clipboard?.writeText(decodeURIComponent(text));alert('График скопирован!');}
+  const y = cd.getFullYear(), m = cd.getMonth(), mn = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'], dm = new Date(y, m + 1, 0).getDate();
+  let lines = [`📅 Мой график на ${mn[m]} ${y}:`];
+  for (let d = 1; d <= dm; d++) {
+    const k = fk(y, m, d), tp = st.s[k], ov = Number(st.o[k] || 0);
+    if ((tp && tp !== 'V') || ov > 0) {
+      lines.push(`${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')} — ${tp && M[tp] ? M[tp][2] + ' ' + M[tp][0] : ''}${ov > 0 ? ' (+' + ov + 'ч подработка)' : ''}`);
+    }
+  }
+  if (lines.length === 1) lines.push('Пока нет заполненных смен.');
+  const text = encodeURIComponent(lines.join('\n'));
+  const shareUrl = 'https://' + 't.me/share/url?url=&text=' + text;
+  const w = window.Telegram && window.Telegram.WebApp;
+  if (w && w.openTelegramLink) w.openTelegramLink(shareUrl);
+  else { navigator.clipboard?.writeText(decodeURIComponent(text)); alert('График скопирован!'); }
 };
 
-function togglePayFields(){const h=payMode.value==='hour';shiftRates.style.display=h?'none':'grid';hourRates.style.display=h?'grid':'none';}
-thBtn.onclick=()=>{haptic('light');dk=!dk;updTh();};
-mtWrap.onclick=()=>{haptic('medium');cd=new Date();rn();};
-vacBtn.onclick=()=>setVacMode(!vacMode);
-otToggle.onclick=()=>{haptic('light');otSub.classList.toggle('on');};
+function togglePayFields() {
+  const h = payMode.value === 'hour';
+  shiftRates.style.display = h ? 'none' : 'grid';
+  hourRates.style.display = h ? 'grid' : 'none';
+}
+thBtn.onclick = () => { haptic('light'); dk = !dk; updTh(); };
+mtWrap.onclick = () => { haptic('medium'); cd = new Date(); rn(); };
+vacBtn.onclick = () => setVacMode(!vacMode);
+otToggle.onclick = () => { haptic('light'); otSub.classList.toggle('on'); };
 
-document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => {
   haptic('medium');
-  const h=Number(b.dataset.ot);
-  if(h>0)st.o[sk]=h;else delete st.o[sk];
-  sv();rn();cm('m1');
+  const h = Number(b.dataset.ot);
+  if (h > 0) st.o[sk] = h; else delete st.o[sk];
+  sv(); rn(); cm('m1');
 });
 
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   haptic('medium');
-  const t=b.dataset.t;
-  if(t)st.s[sk]=t;else{delete st.s[sk];delete st.o[sk];}
-  sv();rn();cm('m1');
+  const t = b.dataset.t;
+  if (t) st.s[sk] = t; else { delete st.s[sk]; delete st.o[sk]; }
+  sv(); rn(); cm('m1');
 });
 
-sn.onclick=()=>{
+sn.onclick = () => {
   haptic('ok');
-  const v=nt.value.trim();
-  if(v)st.n[sk]=v;else delete st.n[sk];
-  sv();rn();cm('m1');
+  const v = nt.value.trim();
+  if (v) st.n[sk] = v; else delete st.n[sk];
+  sv(); rn(); cm('m1');
 };
 
-function rc(){
-  cp.innerHTML='';
-  pt.forEach((t,i)=>{
-    const b=document.createElement('button');
-    b.className='ch '+M[t][1];
-    b.textContent=M[t][0]+' ✕';
-    b.onclick=()=>{haptic('light');pt.splice(i,1);rc();};
+function rc() {
+  cp.innerHTML = '';
+  pt.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = 'ch ' + M[t][1];
+    b.textContent = M[t][0] + ' ✕';
+    b.onclick = () => { haptic('light'); pt.splice(i, 1); rc(); };
     cp.appendChild(b);
   });
 }
-function as(t){haptic('light');pt.push(t);rc();}
-function setPreset(arr){haptic('medium');pt=[...arr];rc();}
+function as(t) { haptic('light'); pt.push(t); rc(); }
+function setPreset(arr) { haptic('medium'); pt = [...arr]; rc(); }
 
-function openSetup(){
+function openSetup() {
   haptic('medium');
-  const p=st.pay;
-  payMode.value=p.mode||'shift';
-  rD.value=p.rD??3000;rN.value=p.rN??3500;rS.value=p.rS??5500;
-  rO.value=p.rO??350;rOH.value=p.rO??350;
-  rH.value=p.rH??300;hLen.value=p.hLen??12;sLen.value=p.sLen??24;
-  rBonus.value=p.bonus??0;rAdv.value=p.adv??0;rTax.checked=!!p.tax;
-  togglePayFields();rc();
-  if(!sd.value)sd.value=fk(cd.getFullYear(),cd.getMonth(),1);
+  const p = st.pay;
+  payMode.value = p.mode || 'shift';
+  rD.value = p.rD ?? 3000; rN.value = p.rN ?? 3500; rS.value = p.rS ?? 5500;
+  rO.value = p.rO ?? 350; rOH.value = p.rO ?? 350;
+  rH.value = p.rH ?? 300; hLen.value = p.hLen ?? 12; sLen.value = p.sLen ?? 24;
+  rBonus.value = p.bonus ?? 0; rAdv.value = p.adv ?? 0; rTax.checked = !!p.tax;
+  togglePayFields(); rc();
+  if (!sd.value) sd.value = fk(cd.getFullYear(), cd.getMonth(), 1);
   m2.classList.add('on');
 }
 
-oc.onclick=openSetup;
-payBox.onclick=openSetup;
+oc.onclick = openSetup;
+payBox.onclick = openSetup;
 
-ac.onclick=()=>{
+ac.onclick = () => {
   haptic('ok');
-  const isHour=payMode.value==='hour';
-  st.pay={
-    mode:payMode.value,
-    rD:Number(rD.value)||0,
-    rN:Number(rN.value)||0,
-    rS:Number(rS.value)||0,
-    rO:Number(isHour?rOH.value:rO.value)||0,
-    rH:Number(rH.value)||0,
-    hLen:Number(hLen.value)||12,
-    sLen:Number(sLen.value)||24,
-    bonus:Number(rBonus.value)||0,
-    adv:Number(rAdv.value)||0,
-    tax:rTax.checked
+  const isHour = payMode.value === 'hour';
+  st.pay = {
+    mode: payMode.value,
+    rD: Number(rD.value) || 0,
+    rN: Number(rN.value) || 0,
+    rS: Number(rS.value) || 0,
+    rO: Number(isHour ? rOH.value : rO.value) || 0,
+    rH: Number(rH.value) || 0,
+    hLen: Number(hLen.value) || 12,
+    sLen: Number(sLen.value) || 24,
+    bonus: Number(rBonus.value) || 0,
+    adv: Number(rAdv.value) || 0,
+    tax: rTax.checked
   };
-  if(pt.length&&sd.value){
-    const[y,m,d]=sd.value.split('-').map(Number);
-    const cur=new Date(y,m-1,d),days=Number(dc.value)||365;
-    for(let i=0;i<days;i++){
-      const k=fk(cur.getFullYear(),cur.getMonth(),cur.getDate());
-      st.s[k]=pt[i%pt.length];
-      cur.setDate(cur.getDate()+1);
+  if (pt.length && sd.value) {
+    const [y, m, d] = sd.value.split('-').map(Number);
+    const cur = new Date(y, m - 1, d), days = Number(dc.value) || 365;
+    for (let i = 0; i < days; i++) {
+      const k = fk(cur.getFullYear(), cur.getMonth(), cur.getDate());
+      st.s[k] = pt[i % pt.length];
+      cur.setDate(cur.getDate() + 1);
     }
   }
-  sv();rn();cm('m2');
+  sv(); rn(); cm('m2');
 };
 
-rs.onclick=()=>{
+rs.onclick = () => {
   haptic('err');
-  if(confirm('Удалить все смены, подработки и заметки?')){
-    st.s={};st.n={};st.o={};
-    sv();rn();cm('m2');
+  if (confirm('Удалить все смены, подработки и заметки?')) {
+    st.s = {}; st.n = {}; st.o = {};
+    sv(); rn(); cm('m2');
   }
 };
 
-pv.onclick=()=>slideMonth(-1);
-nx.onclick=()=>slideMonth(1);
+pv.onclick = () => slideMonth(-1);
+nx.onclick = () => slideMonth(1);
 
-grWrap.addEventListener('touchstart',e=>{tx=e.touches.clientX;ty=e.touches.clientY;swiping=true;},{passive:true});
-grWrap.addEventListener('touchend',e=>{
-  if(!swiping)return;swiping=false;
-  const dx=e.changedTouches.clientX-tx,dy=e.changedTouches.clientY-ty;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)slideMonth(dx<0?1:-1);
+grWrap.addEventListener('touchstart', e => {
+  const t = e.touches.item(0);
+  tx = t.clientX; ty = t.clientY; swiping = true;
+}, { passive: true });
+
+grWrap.addEventListener('touchend', e => {
+  if (!swiping) return;
+  swiping = false;
+  const t = e.changedTouches.item(0);
+  const dx = t.clientX - tx, dy = t.clientY - ty;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) slideMonth(dx < 0 ? 1 : -1);
 });
 
 updProUI();
