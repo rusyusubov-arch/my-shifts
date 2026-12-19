@@ -7,8 +7,26 @@
 <script src="https://telegram.org"></script>
 <script src="https://adsgram.ai"></script>
 <style>
-:root{--bg:#f4f6f9;--grad:linear-gradient(135deg,#e0e7ff 0%,#f8fafc 50%,#dcfce7 100%);--sec:rgba(255,255,255,.78);--cell:rgba(255,255,255,.9);--txt:#0f172a;--mut:#64748b;--acc:#2563eb;--brd:rgba(15,23,42,.08);--sel:rgba(243,232,255,.9);--vh-bg:rgba(243,232,255,.95);--vh-txt:#6b21a8;--ot-bg:rgba(254,243,199,.95);--ot-txt:#b45309;--del-bg:#fee2e2;--del-txt:#b91c1c;--inc:#16a34a;--pro:#f59e0b;--spring:cubic-bezier(0.22,1,0.36,1);--bg-D:rgba(254,240,138,.55);--bg-N:rgba(199,210,254,.55);--bg-S:rgba(254,202,202,.55);--bg-O:rgba(254,215,170,.55);--bg-V:rgba(220,252,231,.55);--bg-U:rgba(243,232,255,.65);--bg-OT:rgba(253,230,138,.65)}
-body.dk{--bg:#09090b;--grad:linear-gradient(135deg,#0f172a 0%,#09090b 55%,#1e1b4b 100%);--sec:rgba(24,24,27,.78);--cell:rgba(39,39,42,.7);--txt:#f8fafc;--mut:#a1a1aa;--acc:#60a5fa;--brd:rgba(255,255,255,.12);--sel:rgba(88,28,135,.68);--vh-bg:rgba(59,7,100,.88);--vh-txt:#e9d5ff;--ot-bg:rgba(120,53,15,.75);--ot-txt:#fde68a;--del-bg:#450a0a;--del-txt:#fca5a5;--inc:#4ade80;--pro:#fbbf24;--bg-D:rgba(250,204,21,.22);--bg-N:rgba(99,102,241,.24);--bg-S:rgba(239,68,68,.24);--bg-O:rgba(249,115,22,.22);--bg-V:rgba(34,197,94,.20);--bg-U:rgba(168,85,247,.24);--bg-OT:rgba(245,158,11,.26)}
+:root{
+  --bg:#f4f6f9;--grad:linear-gradient(135deg,#e0e7ff 0%,#f8fafc 50%,#dcfce7 100%);
+  --sec:rgba(255,255,255,.78);--cell:rgba(255,255,255,.9);--txt:#0f172a;--mut:#64748b;
+  --acc:#2563eb;--brd:rgba(15,23,42,.08);--sel:rgba(243,232,255,.9);--vh-bg:rgba(243,232,255,.95);
+  --vh-txt:#6b21a8;--ot-bg:rgba(254,243,199,.95);--ot-txt:#b45309;--del-bg:#fee2e2;--del-txt:#b91c1c;
+  --inc:#16a34a;--pro:#f59e0b;--spring:cubic-bezier(0.22,1,0.36,1);
+  --bg-D:rgba(254,240,138,.55);--bg-N:rgba(199,210,254,.55);--bg-S:rgba(254,202,202,.55);
+  --bg-O:rgba(254,215,170,.55);--bg-V:rgba(220,252,231,.55);--bg-U:rgba(243,232,255,.65);
+  --bg-OT:rgba(253,230,138,.65)
+}
+body.dk{
+  --bg:#09090b;--grad:linear-gradient(135deg,#0f172a 0%,#09090b 55%,#1e1b4b 100%);
+  --sec:rgba(24,24,27,.78);--cell:rgba(39,39,42,.7);--txt:#f8fafc;--mut:#a1a1aa;
+  --acc:#60a5fa;--brd:rgba(255,255,255,.12);--sel:rgba(88,28,135,.68);--vh-bg:rgba(59,7,100,.88);
+  --vh-txt:#e9d5ff;--ot-bg:rgba(120,53,15,.75);--ot-txt:#fde68a;--del-bg:#450a0a;--del-txt:#fca5a5;
+  --inc:#4ade80;--pro:#fbbf24;
+  --bg-D:rgba(250,204,21,.22);--bg-N:rgba(99,102,241,.24);--bg-S:rgba(239,68,68,.24);
+  --bg-O:rgba(249,115,22,.22);--bg-V:rgba(34,197,94,.20);--bg-U:rgba(168,85,247,.24);
+  --bg-OT:rgba(245,158,11,.26)
+}
 *{box-sizing:border-box;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 html,body{margin:0;padding:0;overflow-x:hidden;overscroll-behavior:none}
 body{padding:12px 12px 92px;background-color:var(--bg);background-image:var(--grad);background-attachment:fixed;color:var(--txt);min-height:100vh}
@@ -72,59 +90,52 @@ input,select,textarea{width:100%;padding:11px;border-radius:11px;border:1px soli
 </head>
 <body>
 <div class="top-grid">
-  <div style="display:flex;justify-content:flex-start;gap:6px"><button class="nav" id="pv">‹</button><button class="pro-pill" id="proBtn">⭐ PRO</button></div>
-  <div id="mtWrap" style="text-align:center;cursor:pointer;background:var(--sec);border:1px solid var(--brd);padding:6px 14px;border-radius:13px;white-space:nowrap"><b id="mt" style="font-size:17px;font-weight:700;text-transform:capitalize;display:block"></b><span id="tdHint" style="font-size:10px;color:var(--acc);display:none;font-weight:600">Вернуться в сегодня</span></div>
-  <div style="display:flex;justify-content:flex-end;gap:6px"><button class="nav" id="thBtn" style="font-size:15px">☀️</button><button class="nav" id="nx">›</button></div>
+  <div style="display:flex;gap:6px"><button class="nav" id="pv">‹</button><button class="pro-pill" id="proBtn">⭐ PRO</button></div>
+  <div id="mtWrap" style="text-align:center;cursor:pointer;background:var(--sec);border:1px solid var(--brd);padding:6px 14px;border-radius:13px"><b id="mt" style="font-size:17px;text-transform:capitalize;display:block"></b><span id="tdHint" style="font-size:10px;color:var(--acc);display:none">Вернуться в сегодня</span></div>
+  <div style="display:flex;justify-content:flex-end;gap:6px"><button class="nav" id="thBtn">☀️</button><button class="nav" id="nx">›</button></div>
 </div>
 <div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
 <div class="box">
-  <div class="st"><div><b id="sD">0</b><span>День</span></div><div><b id="sN">0</b><span>Ночь</span></div><div><b id="sS">0</b><span>Сутки</span></div><div><b id="sT">0</b><span>Всего смен</span></div></div>
-  <div class="pay-bar" id="payBox"><div><b id="sTotalPay" style="color:var(--inc)">0 ₽</b><span id="sPaySub">На руки за месяц ✎</span></div><div><b id="sExtra" style="color:var(--ot-txt)">0 ч · 0 ₽</b><span>Подработки</span></div></div>
+  <div class="st"><div><b id="sD">0</b><span>День</span></div><div><b id="sN">0</b><span>Ночь</span></div><div><b id="sS">0</b><span>Сутки</span></div><div><b id="sT">0</b><span>Всего</span></div></div>
+  <div class="pay-bar" id="payBox"><div><b id="sTotalPay" style="color:var(--inc)">0 ₽</b><span id="sPaySub">На руки ✎</span></div><div><b id="sExtra" style="color:var(--ot-txt)">0 ч · 0 ₽</b><span>Подработки</span></div></div>
 </div>
 <div class="box" id="calBox"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div id="grWrap"><div class="gr" id="gr"></div></div></div>
-<div class="ad-banner" id="adSlot" onclick="showAd()">🎬 <b>Посмотреть рекламу</b> (поддержать проект) · <span style="text-decoration:underline" onclick="event.stopPropagation();openPro()">Убрать в PRO</span></div>
+<div class="ad-banner" id="adSlot" onclick="showAd()">🎬 <b>Посмотреть рекламу</b> · <span onclick="event.stopPropagation();openPro()">Убрать в PRO</span></div>
 <div class="bar"><button class="bt v" id="vacBtn">Отпуск</button><button class="bt s" id="shareBtn">Поделиться</button><button class="bt" id="oc">График и ЗП</button></div>
-
 <div class="bg" id="m1"><div class="md">
   <b id="dT" style="font-size:18px"></b>
-  <div class="op"><div class="cD" data-t="D">☀️ День</div><div class="cN" data-t="N">🌙 Ночь</div><div class="cS" data-t="S">🔥 Сутки</div><div class="cO" data-t="O">💤 Отсыпной</div><div class="cV" data-t="V">🏠 Выходной</div><div class="cU" data-t="U">🌴 Отпуск</div><div class="cOT" id="otToggle" style="grid-column:span 2">💰 Подработка / Доп. часы ▾</div></div>
-  <div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="4">+4 ч</button><button class="ot-btn" data-ot="8">+8 ч</button><button class="ot-btn" data-ot="12">+12 ч</button><button class="ot-btn" data-ot="24">+24 ч</button><button class="ot-btn del" data-ot="0">Убрать подработку</button></div>
-  <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить день</div></div>
-  <textarea id="nt" rows="2" placeholder="Заметка на этот день..."></textarea>
+  <div class="op"><div class="cD" data-t="D">☀️ День</div><div class="cN" data-t="N">🌙 Ночь</div><div class="cS" data-t="S">🔥 Сутки</div><div class="cO" data-t="O">💤 Отсып</div><div class="cV" data-t="V">🏠 Вых</div><div class="cU" data-t="U">🌴 Отп</div><div class="cOT" id="otToggle" style="grid-column:span 2">💰 Подработка ▾</div></div>
+  <div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="4">+4ч</button><button class="ot-btn" data-ot="8">+8ч</button><button class="ot-btn" data-ot="12">+12ч</button><button class="ot-btn" data-ot="24">+24ч</button><button class="ot-btn del" data-ot="0">Убрать</button></div>
+  <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить</div></div>
+  <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
   <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div>
 </div></div>
 
 <div class="bg" id="m2"><div class="md">
-  <b style="font-size:18px">Настройка графика и зарплаты</b>
-  <span class="lbl">1. Быстрый выбор популярного графика:</span>
+  <b style="font-size:18px">График и зарплата</b>
   <div class="presets">
-    <button class="preset" onclick="setPreset(['D','D','V','V'])">2/2 (День)</button>
-    <button class="preset" onclick="setPreset(['D','N','O','V'])">День/Ночь/2 вых</button>
+    <button class="preset" onclick="setPreset(['D','D','V','V'])">2/2</button>
+    <button class="preset" onclick="setPreset(['D','N','O','V'])">Д/Н/2В</button>
     <button class="preset" onclick="setPreset(['D','D','D','D','D','V','V'])">5/2</button>
-    <button class="preset" onclick="setPreset(['S','V','V','V'])">1/3 (Сутки)</button>
+    <button class="preset" onclick="setPreset(['S','V','V','V'])">1/3</button>
     <button class="preset" onclick="setPreset(['D','D','D','V','V','V'])">3/3</button>
   </div>
-  <span class="lbl">Или соберите свой цикл (нажмите, чтобы убрать):</span>
-  <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="ch cD" onclick="as('D')">+День</button><button class="ch cN" onclick="as('N')">+Ночь</button><button class="ch cS" onclick="as('S')">+Сутки</button><button class="ch cO" onclick="as('O')">+Отсып</button><button class="ch cV" onclick="as('V')">+Вых</button></div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="ch cD" onclick="as('D')">+Д</button><button class="ch cN" onclick="as('N')">+Н</button><button class="ch cS" onclick="as('S')">+С</button><button class="ch cO" onclick="as('O')">+О</button><button class="ch cV" onclick="as('V')">+В</button></div>
   <div class="cb" id="cp"></div>
-  <div class="grid2"><div><span class="lbl">2. Первый день цикла:</span><input type="date" id="sd"></div><div><span class="lbl">3. Заполнить на:</span><select id="dc"><option value="30">1 месяц</option><option value="90">3 месяца</option><option value="365" selected>1 год</option></select></div></div>
-  <hr style="border:0;border-top:1px solid var(--brd);margin:10px 0">
-  <b style="font-size:16px">💰 Калькулятор дохода</b>
-  <span class="lbl">Способ расчёта основной зарплаты:</span>
-  <select id="payMode" onchange="togglePayFields()"><option value="shift">Фиксированная оплата за смену</option><option value="hour">Почасовая оплата</option></select>
-  <div id="shiftRates" class="grid2"><div><span class="lbl">За дневную смену (₽):</span><input type="number" id="rD" value="3000"></div><div><span class="lbl">За ночную смену (₽):</span><input type="number" id="rN" value="3500"></div><div><span class="lbl">За сутки (₽):</span><input type="number" id="rS" value="5500"></div><div><span class="lbl">Подработка за 1 ч (₽):</span><input type="number" id="rO" value="350"></div></div>
-  <div id="hourRates" class="grid2" style="display:none"><div><span class="lbl">Ставка в час (₽):</span><input type="number" id="rH" value="300"></div><div><span class="lbl">Часов в смене (Д/Н):</span><input type="number" id="hLen" value="12"></div><div><span class="lbl">Часов в сутках:</span><input type="number" id="sLen" value="24"></div><div><span class="lbl">Подработка за 1 ч (₽):</span><input type="number" id="rOH" value="350"></div></div>
-  <div class="grid2"><div><span class="lbl">Премия за месяц (₽):</span><input type="number" id="rBonus" value="0"></div><div><span class="lbl">Уже выплачен аванс (₽):</span><input type="number" id="rAdv" value="0"></div></div>
-  <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:6px 0 10px;cursor:pointer"><input type="checkbox" id="rTax" style="width:20px;height:20px;margin:0"> Вычитать налог НДФЛ 13%</label>
-  <div class="row" style="margin-top:8px"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Применить</button></div>
-  <button class="bt d" id="rs">Очистить весь календарь</button>
+  <div class="grid2"><div><span class="lbl">Старт цикла:</span><input type="date" id="sd"></div><div><span class="lbl">Период:</span><select id="dc"><option value="30">1 мес</option><option value="90">3 мес</option><option value="365" selected>1 год</option></select></div></div>
+  <select id="payMode" onchange="togglePayFields()"><option value="shift">За смену</option><option value="hour">За час</option></select>
+  <div id="shiftRates" class="grid2"><div><span class="lbl">День ₽:</span><input type="number" id="rD" value="3000"></div><div><span class="lbl">Ночь ₽:</span><input type="number" id="rN" value="3500"></div><div><span class="lbl">Сутки ₽:</span><input type="number" id="rS" value="5500"></div><div><span class="lbl">Подраб ₽/ч:</span><input type="number" id="rO" value="350"></div></div>
+  <div id="hourRates" class="grid2" style="display:none"><div><span class="lbl">Час ₽:</span><input type="number" id="rH" value="300"></div><div><span class="lbl">Часов Д/Н:</span><input type="number" id="hLen" value="12"></div><div><span class="lbl">Часов Сутки:</span><input type="number" id="sLen" value="24"></div><div><span class="lbl">Подраб ₽/ч:</span><input type="number" id="rOH" value="350"></div></div>
+  <div class="grid2"><div><span class="lbl">Премия ₽:</span><input type="number" id="rBonus" value="0"></div><div><span class="lbl">Аванс ₽:</span><input type="number" id="rAdv" value="0"></div></div>
+  <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rTax" style="width:18px;height:18px;margin:0"> Минус НДФЛ 13%</label>
+  <div class="row"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Применить</button></div>
+  <button class="bt d" id="rs">Очистить всё</button>
 </div></div>
 
 <div class="bg" id="m3"><div class="md">
   <b style="font-size:20px">⭐ Мой График PRO</b>
-  <p style="color:var(--mut);font-size:13px;margin:6px 0">Удобные инструменты для контроля дохода и планирования с семьёй:</p>
-  <div class="pro-card"><ul style="padding-left:18px;margin:4px 0"><li><b>Никакой рекламы</b> на главном экране</li><li><b>Сводка для семьи:</b> отправка расписания в один клик</li><li><b>Сохранение статуса в облаке</b> Telegram</li></ul></div>
-  <button class="bt" id="buyProBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-bottom:8px">Активировать PRO за 100 ⭐ Stars</button>
+  <div class="pro-card"><ul style="padding-left:18px;margin:4px 0"><li>Без рекламы</li><li>Сводка расписания для семьи</li><li>Облачное сохранение</li></ul></div>
+  <button class="bt" id="buyProBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-bottom:8px">Купить PRO за 100 ⭐</button>
   <button class="bt s" onclick="cm('m3')">Закрыть</button>
 </div></div>
 <script>
@@ -184,18 +195,25 @@ buyProBtn.onclick=async()=>{
     buyProBtn.textContent='Создаём счёт...';
     const userId=tg?.initDataUnsafe?.user?.id||0;
     const res=await fetch(STARS_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId})});
-    const data=await res.json();
-    if(data.invoiceLink&&tg?.openInvoice){
-      tg.openInvoice(data.invoiceLink,status=>{
-        if(status==='paid'){
-          st.pro=true;sv();syncCloudPro(true);updProUI();cm('m3');haptic('ok');
-        }
-      });
+    const text=await res.text();
+    let data={};
+    try{data=JSON.parse(text);}catch(e){alert('Ошибка ответа: '+text);return;}
+    if(data.invoiceLink){
+      if(tg&&tg.openInvoice){
+        tg.openInvoice(data.invoiceLink,status=>{
+          if(status==='paid'){
+            st.pro=true;sv();syncCloudPro(true);updProUI();cm('m3');haptic('ok');
+          }
+        });
+      }else{
+        window.open(data.invoiceLink,'_blank');
+      }
+    }else{
+      alert('Ответ сервера: '+text);
     }
-  }catch(e){alert('Ошибка создания счёта Stars');}
-  finally{buyProBtn.textContent='Активировать PRO за 100 ⭐ Stars';}
+  }catch(e){alert('Ошибка сети: '+e.message);}
+  finally{buyProBtn.textContent='Купить PRO за 100 ⭐';}
 };
-
 function updTh(){document.body.classList.toggle('dk',dk);thBtn.textContent=dk?'☀️':'🌙';localStorage.setItem('sm_th',dk?'1':'0');rn();}
 function setVacMode(on){haptic('medium');vacMode=on;vacStart=null;vacBtn.classList.toggle('act',on);vacBtn.textContent=on?'Отмена':'Отпуск';vHint.classList.toggle('on',on);vHint.textContent='Нажмите на первый день отпуска';rn();}
 
@@ -208,6 +226,7 @@ function applyVacRange(k1,k2){
   if(hasBusy&&!confirm('Заменить рабочие смены в этом периоде на отпуск?')){setVacMode(false);return;}
   keys.forEach(k=>{st.s[k]='U';delete st.o[k];});sv();haptic('ok');setVacMode(false);
 }
+
 function rn(){
   const y=cd.getFullYear(),m=cd.getMonth();
   const mn=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
