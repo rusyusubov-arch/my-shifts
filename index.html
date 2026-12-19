@@ -123,14 +123,13 @@ input,select,textarea{width:100%;padding:11px;border-radius:11px;border:1px soli
 <div class="bg" id="m3"><div class="md">
   <b style="font-size:20px">⭐ Мой График PRO</b>
   <p style="color:var(--mut);font-size:13px;margin:6px 0">Удобные инструменты для контроля дохода и планирования с семьёй:</p>
-  <div class="pro-card"><ul style="padding-left:18px;margin:4px 0"><li><b>Никакой рекламы</b> на главном экране</li><li><b>Сводка для семьи:</b> отправка расписания в один клик</li><li><b>Приоритетные обновления</b> и новые темы</li></ul></div>
+  <div class="pro-card"><ul style="padding-left:18px;margin:4px 0"><li><b>Никакой рекламы</b> на главном экране</li><li><b>Сводка для семьи:</b> отправка расписания в один клик</li><li><b>Сохранение статуса в облаке</b> Telegram</li></ul></div>
   <button class="bt" id="buyProBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-bottom:8px">Активировать PRO за 100 ⭐ Stars</button>
   <button class="bt s" onclick="cm('m3')">Закрыть</button>
 </div></div>
 <script>
 const ADSGRAM_BLOCK_ID = '82c90945c8e649068356bfa60bb32d1d';
 const STARS_API_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
-
 
 const tg=window.Telegram&&window.Telegram.WebApp;
 function lockTgWindow(){if(!tg)return;try{tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}}
@@ -153,7 +152,9 @@ function syncCloudPro(save){
   if(save){tg.CloudStorage.setItem('is_pro',st.pro?'1':'0');}
   else{tg.CloudStorage.getItem('is_pro',(err,val)=>{if(!err&&val==='1'&&!st.pro){st.pro=true;sv();updProUI();}});}
 }
+
 function updProUI(){adSlot.classList.toggle('hide',!!st.pro);proBtn.classList.toggle('active',!!st.pro);proBtn.textContent=st.pro?'✓ PRO':'⭐ PRO';}
+
 function openPro(){
   haptic('medium');
   if(st.pro){
@@ -167,32 +168,18 @@ function openPro(){
 proBtn.onclick=openPro;
 syncCloudPro(false);
 
-
 function showAd(){
   haptic('medium');
   if(window.Adsgram){
     const AdController=window.Adsgram.init({blockId:ADSGRAM_BLOCK_ID});
     AdController.show().then(()=>{haptic('ok');}).catch(e=>{console.log('Ad:',e);});
   }else{
-    alert('Укажите рабочий Block ID от Adsgram в коде.');
+    alert('Рекламный модуль загружается.');
   }
 }
 
 buyProBtn.onclick=async()=>{
   haptic('medium');
-  if(!STARS_API_URL){
-    if(confirm('Сервер оплаты Stars ещё не привязан. Включить PRO в демо-режиме для проверки?')){st.pro=true;sv();updProUI();cm('m3');}
-    return;
-  }
-  try{
- buyProBtn.onclick=async()=>{
-  haptic('medium');
-  if(!STARS_API_URL){
-    if(confirm('Сервер оплаты Stars ещё не привязан. Включить PRO в демо-режиме для проверки?')){
-      st.pro=true;sv();syncCloudPro(true);updProUI();cm('m3');
-    }
-    return;
-  }
   try{
     buyProBtn.textContent='Создаём счёт...';
     const userId=tg?.initDataUnsafe?.user?.id||0;
@@ -209,9 +196,9 @@ buyProBtn.onclick=async()=>{
   finally{buyProBtn.textContent='Активировать PRO за 100 ⭐ Stars';}
 };
 
-
 function updTh(){document.body.classList.toggle('dk',dk);thBtn.textContent=dk?'☀️':'🌙';localStorage.setItem('sm_th',dk?'1':'0');rn();}
 function setVacMode(on){haptic('medium');vacMode=on;vacStart=null;vacBtn.classList.toggle('act',on);vacBtn.textContent=on?'Отмена':'Отпуск';vHint.classList.toggle('on',on);vHint.textContent='Нажмите на первый день отпуска';rn();}
+
 function applyVacRange(k1,k2){
   const[y1,m1,d1]=k1.split('-').map(Number),[y2,m2,d2]=k2.split('-').map(Number);
   let cur=new Date(y1,m1-1,d1),end=new Date(y2,m2-1,d2);
@@ -281,7 +268,8 @@ shareBtn.onclick=()=>{
   for(let d=1;d<=dm;d++){const k=fk(y,m,d),tp=st.s[k],ov=Number(st.o[k]||0);if((tp&&tp!=='V')||ov>0)lines.push(`${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')} — ${tp&&M[tp]?M[tp][2]+' '+M[tp][0]:''}${ov>0?' (+'+ov+'ч подработка)':''}`);}
   if(lines.length===1)lines.push('Пока нет заполненных смен.');
   const text=encodeURIComponent(lines.join('\n'));
-  if(tg&&tg.openTelegramLink)tg.openTelegramLink(`https://t.me{text}`);
+  const shareUrl='https://'+'t.me/share/url?url=&text='+text;
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(shareUrl);
   else{navigator.clipboard?.writeText(decodeURIComponent(text));alert('График скопирован!');}
 };
 
