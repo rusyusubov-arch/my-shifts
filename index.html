@@ -6,6 +6,7 @@
 <title>Мой График и Зарплата</title>
 <script src="https://telegram.org"></script>
 <script src="https://adsgram.ai"></script>
+
 <style>
 :root{
   --bg:#f4f6f9;--grad:linear-gradient(135deg,#e0e7ff 0%,#f8fafc 50%,#dcfce7 100%);
@@ -299,6 +300,40 @@ vacBtn.onclick=()=>setVacMode(!vacMode);
 otToggle.onclick=()=>{haptic('light');otSub.classList.toggle('on');};
 document.querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{haptic('medium');const h=Number(b.dataset.ot);if(h>0)st.o[sk]=h;else delete st.o[sk];sv();rn();cm('m1');});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{haptic('medium');if(b.dataset.t)st.s[sk]=b.dataset.t;else{delete st.s[sk];delete st.o[sk];}sv();rn();cm('m1');});
+sn.onclick=()=>{haptic('ok');nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1');};
+const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Выберите пресет выше или добавьте смены</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{haptic('light');pt.splice(i,1);rp();};cp.appendChild(e);});};
+const as=t=>{haptic('light');pt.push(t);rp();};
+const setPreset=arr=>{haptic('select');pt=[...arr];rp();};
+
+function openSettings(){
+  haptic('medium');if(vacMode)setVacMode(false);
+  const t=new Date();sd.value=fk(t.getFullYear(),t.getMonth(),t.getDate());
+  payMode.value=st.pay.mode||'shift';
+  rD.value=st.pay.rD;rN.value=st.pay.rN;rS.value=st.pay.rS;rO.value=st.pay.rO;
+  rH.value=st.pay.rH;hLen.value=st.pay.hLen;sLen.value=st.pay.sLen;rOH.value=st.pay.rO;
+  rBonus.value=st.pay.bonus||0;rAdv.value=st.pay.adv||0;rTax.checked=!!st.pay.tax;
+  togglePayFields();rp();m2.classList.add('on');
+}
+oc.onclick=openSettings;payBox.onclick=openSettings;
+
+ac.onclick=()=>{
+  haptic('ok');const h=payMode.value==='hour';
+  st.pay={mode:payMode.value,rD:Number(rD.value)||0,rN:Number(rN.value)||0,rS:Number(rS.value)||0,rO:Number(h?rOH.value:rO.value)||0,rH:Number(rH.value)||0,hLen:Number(hLen.value)||12,sLen:Number(sLen.value)||24,bonus:Number(rBonus.value)||0,adv:Number(rAdv.value)||0,tax:rTax.checked};
+  if(pt.length&&sd.value){const[y,m,d]=sd.value.split('-').map(Number),s=new Date(y,m-1,d);for(let i=0;i<+dc.value;i++){const c=new Date(s);c.setDate(s.getDate()+i);st.s[fk(c.getFullYear(),c.getMonth(),c.getDate())]=pt[i%pt.length];}}
+  sv();rn();cm('m2');
+};
+
+calBox.addEventListener('touchstart',e=>{if(animLock)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;swiping=false;gr.style.transition='none';},{passive:true});
+calBox.addEventListener('touchmove',e=>{if(animLock)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))swiping=true;if(swiping){gr.style.transform=`translateX(${dx*0.65}px)`;gr.style.opacity=String(Math.max(0.35,1-Math.abs(dx)/450));}},{passive:true});
+calBox.addEventListener('touchend',e=>{if(animLock)return;const dx=e.changedTouches[0].clientX-tx;if(swiping&&Math.abs(dx)>55)slideMonth(dx<0?1:-1);else{gr.style.transition='transform .28s var(--spring), opacity .22s ease';gr.style.transform='translateX(0)';gr.style.opacity='1';}swiping=false;});
+rs.onclick=()=>{haptic('err');if(confirm('Удалить все смены и заметки из календаря?')){st.s={};st.n={};st.o={};sv();rn();cm('m2');}};
+pv.onclick=()=>slideMonth(-1);nx.onclick=()=>slideMonth(1);
+[m1,m2,m3].forEach(bg=>bg.onclick=e=>{if(e.target===bg)cm(bg.id);});
+updProUI();updTh();
+</script>
+</body>
+</html>
+
 sn.onclick=()=>{haptic('ok');nt.value.trim()?st.n[sk]=nt.value.trim():delete st.n[sk];sv();rn();cm('m1');};
 const rp=()=>{cp.innerHTML=pt.length?'':'<span style="color:var(--mut);font-size:12px">Выберите пресет выше или добавьте смены</span>';pt.forEach((x,i)=>{const e=document.createElement('span');e.className='ch '+M[x][1];e.textContent=M[x][0]+' ×';e.onclick=()=>{haptic('light');pt.splice(i,1);rp();};cp.appendChild(e);});};
 const as=t=>{haptic('light');pt.push(t);rp();};
