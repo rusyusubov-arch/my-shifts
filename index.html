@@ -671,7 +671,7 @@ grWrap.addEventListener('touchend', e => {
 });
 
 document.getElementById('clearTplBtn').onclick = clearTemplate;
-document.getElementById('proExpHint').onclick = () => openPro();
+document.getElementById('proExpHint').onclick = () => document.getElementById('m3').classList.add('on');
 document.getElementById('monthHint').onclick = () => {
   const t = new Date();
   cd = new Date(t.getFullYear(), t.getMonth() + 1, 1);
