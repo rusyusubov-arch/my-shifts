@@ -152,6 +152,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   </div>
   <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="ch cD" onclick="as('D')">+Д</button><button class="ch cN" onclick="as('N')">+Н</button><button class="ch cS" onclick="as('S')">+С</button><button class="ch cO" onclick="as('O')">+О</button><button class="ch cV" onclick="as('V')">+В</button></div>
   <div class="cb" id="cp"></div>
+  <div class="row" style="margin:6px 0 10px"><button class="bt s" id="clearTplBtn" style="padding:8px 10px;font-size:12px">Очистить шаблон</button></div>
   <div class="grid2"><div><span class="lbl">Старт цикла:</span><input type="date" id="sd"></div><div><span class="lbl">Период:</span><select id="dc"><option value="30">1 мес</option><option value="90">3 мес</option><option value="365" selected>1 год</option></select></div></div>
   <select id="payMode" onchange="togglePayFields()"><option value="shift">За смену</option><option value="hour">За час</option></select>
   <div id="shiftRates" class="grid2"><div><span class="lbl">День ₽:</span><input type="number" id="rD" value="3000"></div><div><span class="lbl">Ночь ₽:</span><input type="number" id="rN" value="3500"></div><div><span class="lbl">Сутки ₽:</span><input type="number" id="rS" value="5500"></div><div><span class="lbl">Подраб ₽/ч:</span><input type="number" id="rO" value="350"></div></div>
@@ -527,6 +528,22 @@ sn.onclick = () => {
   sv(); rn(); cm('m1');
 };
 
+function clearTemplate() {
+  if (!pt.length) return;
+  const doClear = () => { haptic('ok'); pt = []; rc(); };
+  if (pt.length > 7) {
+    tgConfirm('Очистить шаблон цикла? Уже расставленные смены в календаре останутся.', ok => { if (ok) doClear(); });
+  } else doClear();
+}
+
+function updClearTplBtn() {
+  const b = document.getElementById('clearTplBtn');
+  if (!b) return;
+  b.disabled = !pt.length;
+  b.style.opacity = pt.length ? '1' : '.45';
+  b.style.pointerEvents = pt.length ? 'auto' : 'none';
+}
+
 function rc() {
   cp.innerHTML = '';
   pt.forEach((t, i) => {
@@ -536,6 +553,7 @@ function rc() {
     b.onclick = () => { haptic('light'); pt.splice(i, 1); rc(); };
     cp.appendChild(b);
   });
+  updClearTplBtn();
 }
 function as(t) { if (pt.length >= 14) return; haptic('light'); pt.push(t); rc(); }
 function setPreset(arr) { haptic('medium'); pt = [...arr]; rc(); }
@@ -607,6 +625,7 @@ grWrap.addEventListener('touchend', e => {
   if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) slideMonth(dx < 0 ? 1 : -1);
 });
 
+document.getElementById('clearTplBtn').onclick = clearTemplate;
 updProUI();
 updTh();
 </script>
