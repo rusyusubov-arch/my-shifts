@@ -164,7 +164,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
 </div></div>
 
 <div class="bg" id="m3"><div class="md">
-  <div class="pro-title"><b>⭐ PRO</b><span class="pro-price">299 ⭐ навсегда</span></div>
+  <div class="pro-title"><b>⭐ PRO</b><span class="pro-price">299 ⭐ или 99 ⭐/мес</span></div>
   <div style="font-size:12px;color:var(--mut);margin-bottom:8px">Выберите, что вам важнее — всё включено в PRO.</div>
   <div class="pro-card" data-pro="cloud" onclick="selectProCard('cloud')">
     <h4>🔒 Боюсь потерять график</h4>
@@ -178,14 +178,18 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
     <h4>💼 Работаю на двух работах</h4>
     <p>Второй график отдельно. Основная и подработка — раздельный расчёт зарплаты, перерывы и праздники учтены.</p>
   </div>
-  <button class="bt" id="buyProBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:10px">Открыть PRO за 299 ⭐</button>
-  <div class="pro-note">Без рекламы · Все функции · Навсегда · или 99 ⭐ в месяц</div>
+  <div class="grid2" style="margin-top:10px">
+    <button class="bt" id="buyOnceBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706)">299 ⭐ навсегда</button>
+    <button class="bt s" id="buyMonthBtn">99 ⭐ / 30 дней</button>
+  </div>
+  <div class="pro-note">Без рекламы · Все функции · «На 30 дней» продлевается вручную</div>
   <button class="bt s" onclick="cm('m3')" style="margin-top:8px">Закрыть</button>
 </div></div>
 
 <script>
 const ADSGRAM_BLOCK_ID = 'int-66533';
 const STARS_API_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
+const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 
 let tg = null;
 function initTg() {
@@ -223,7 +227,7 @@ function tgAlert(msg) {
 }
 
 const M = {D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
-const defaultState = {s:{},n:{},o:{},pro:false,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false}};
+const defaultState = {s:{},n:{},o:{},pro:false,proPlan:null,proUntil:0,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false}};
 let st = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('sm_mass_v1') || '{}'));
 if (!st.pay) st.pay = {...defaultState.pay};
 
@@ -233,24 +237,30 @@ const fk = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padS
 const sv = () => localStorage.setItem('sm_mass_v1', JSON.stringify(st));
 const cm = i => { haptic('light'); document.getElementById(i).classList.remove('on'); };
 
+function isProActive() {
+  if (st.proPlan === 'month') return st.proUntil > Date.now();
+  return !!st.pro;
+}
+
 function syncCloudPro(save) {
   const w = window.Telegram && window.Telegram.WebApp;
   if (!w || !w.CloudStorage) return;
-  if (save) { w.CloudStorage.setItem('is_pro', st.pro ? '1' : '0'); }
-  else { w.CloudStorage.getItem('is_pro', (err, val) => { if (!err && val === '1' && !st.pro) { st.pro = true; sv(); updProUI(); } }); }
+  if (save) { w.CloudStorage.setItem('is_pro', isProActive() ? '1' : '0'); }
+  else { w.CloudStorage.getItem('is_pro', (err, val) => { if (!err && val === '1' && !isProActive()) { st.pro = true; sv(); updProUI(); } }); }
 }
 
 function updProUI() {
-  cloudHint.classList.toggle('hide', !!st.pro);
-  proBadge.classList.toggle('on', !!st.pro);
+  const active = isProActive();
+  cloudHint.classList.toggle('hide', active);
+  proBadge.classList.toggle('on', active);
 }
 
 let proFocus = null;
 function openPro(focus) {
   haptic('medium');
-  if (st.pro) {
+  if (isProActive()) {
     tgConfirm('PRO-статус сейчас активен. Отключить его, чтобы проверить рекламный баннер?', ok => {
-      if (ok) { st.pro = false; sv(); syncCloudPro(true); updProUI(); }
+      if (ok) { st.pro = false; st.proPlan = null; st.proUntil = 0; sv(); syncCloudPro(true); updProUI(); }
     });
     return;
   }
@@ -271,7 +281,7 @@ window.addEventListener('load', () => syncCloudPro(false));
 
 function showAd() {
   haptic('medium');
-  if (st.pro) return;
+  if (isProActive()) return;
   if (window.Adsgram) {
     const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
     AdController.show().then(() => { haptic('ok'); }).catch(e => { console.log('Ad:', e); });
@@ -280,10 +290,12 @@ function showAd() {
   }
 }
 
-buyProBtn.onclick = async () => {
+async function startBuy(plan) {
   haptic('medium');
+  const btn = plan === 'once' ? buyOnceBtn : buyMonthBtn;
+  const oldText = btn.textContent;
   try {
-    buyProBtn.textContent = 'Создаём счёт...';
+    btn.textContent = 'Создаём счёт...';
     const w = window.Telegram && window.Telegram.WebApp;
     const userId = w?.initDataUnsafe?.user?.id || 0;
     const ctrl = new AbortController();
@@ -291,34 +303,45 @@ buyProBtn.onclick = async () => {
     const res = await fetch(STARS_API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId }),
+      body: JSON.stringify({ userId, plan }),
       signal: ctrl.signal
     });
     clearTimeout(to);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const text = await res.text();
-    let data = {};
-    try { data = JSON.parse(text); } catch (e) { tgAlert('Ошибка ответа: ' + text.slice(0, 200)); return; }
+    const data = await res.json();
     if (data.invoiceLink) {
       if (w && w.openInvoice) {
         w.openInvoice(data.invoiceLink, status => {
           if (status === 'paid') {
-            st.pro = true; sv(); syncCloudPro(true); updProUI(); cm('m3'); haptic('ok');
-            tgAlert('✅ PRO активен. Облако включено, реклама убрана. Второй график и партнёрский режим — в меню «График и ЗП».');
+            if (plan === 'month') {
+              st.pro = true;
+              st.proPlan = 'month';
+              st.proUntil = Date.now() + MONTH_MS;
+            } else {
+              st.pro = true;
+              st.proPlan = 'once';
+              st.proUntil = 0;
+            }
+            sv(); syncCloudPro(true); updProUI(); cm('m3'); haptic('ok');
+            tgAlert(plan === 'month'
+              ? '✅ PRO на 30 дней активен!'
+              : '✅ PRO навсегда активен! Облако, реклама убрана, второй график и партнёрский режим доступны.');
           }
         });
       } else {
         window.open(data.invoiceLink, '_blank');
       }
     } else {
-      tgAlert('Ответ сервера: ' + text.slice(0, 200));
+      tgAlert('Ответ сервера: ' + JSON.stringify(data).slice(0, 200));
     }
   } catch (e) {
     tgAlert('Ошибка сети: ' + e.message);
   } finally {
-    buyProBtn.textContent = 'Открыть PRO за 299 ⭐';
+    btn.textContent = oldText;
   }
-};
+}
+buyOnceBtn.onclick = () => startBuy('once');
+buyMonthBtn.onclick = () => startBuy('month');
 
 function updTh() {
   document.body.classList.toggle('dk', dk);
@@ -399,7 +422,7 @@ function rn() {
       sk = k; dT.textContent = `${d} ${mn[m]}`; nt.value = st.n[k] || '';
       const hasOt = Boolean(st.o[k]);
       otSub.classList.toggle('on', hasOt);
-      otProHint.classList.toggle('on', !st.pro);
+      otProHint.classList.toggle('on', !isProActive());
       m1.classList.add('on');
     };
     gr.appendChild(c);
@@ -465,7 +488,7 @@ shareBtn.onclick = () => {
   const w = window.Telegram && window.Telegram.WebApp;
   if (w && w.openTelegramLink) w.openTelegramLink(shareUrl);
   else { navigator.clipboard?.writeText(decodeURIComponent(text)); tgAlert('График скопирован!'); }
-  if (!st.pro) {
+  if (!isProActive()) {
     setTimeout(() => {
       tgConfirm('Хотите видеть общие выходные с партнёром? Это в PRO.', ok => { if (ok) openPro('couple'); });
     }, 600);
