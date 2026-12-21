@@ -128,6 +128,8 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div class="pay-bar" id="payBox"><div><b id="sTotalPay" style="color:var(--inc)">0 ₽</b><span id="sPaySub">Итого за месяц</span><div class="pay-sub" id="ratesLink">Настроить ставки →</div></div><div><b id="sExtra" style="color:var(--ot-txt)">0 ч · 0 ₽</b><span>Подработки</span></div></div>
 </div>
 <div class="box" id="calBox"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div id="grWrap"><div class="gr" id="gr"></div></div></div>
+<div class="hint-card hide" id="proExpHint"><span>⏳ <b>PRO истекает через <span id="proExpDays">3</span> дн.</b> Продлить за 99 ⭐ →</span><span class="arrow">›</span></div>
+<div class="hint-card hide" id="monthHint"><span>📅 <b>Заполните график на следующий месяц</b> →</span><span class="arrow">›</span></div>
 <div class="hint-card" id="cloudHint" onclick="openPro('cloud')"><span>🔒 График только на этом телефоне. <b>Сохранить в облако → PRO</b></span><span class="arrow">›</span></div>
 <div class="bar"><button class="bt v" id="vacBtn">Отпуск</button><button class="bt s" id="shareBtn">Поделиться</button><button class="bt" id="oc">График и ЗП</button></div>
 
@@ -160,6 +162,10 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div class="grid2"><div><span class="lbl">Премия ₽:</span><input type="number" id="rBonus" value="0"></div><div><span class="lbl">Аванс ₽:</span><input type="number" id="rAdv" value="0"></div></div>
   <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rTax" style="width:18px;height:18px;margin:0"> Минус НДФЛ 13%</label>
   <div class="link-hint" onclick="openPro('multi')">Перерывы, праздники и ночные надбавки — в расширенном расчёте PRO</div>
+  <div id="proPayFields" style="display:none">
+    <div class="grid2"><div><span class="lbl">Перерыв мин/смена:</span><input type="number" id="rBreak" value="0"></div><div><span class="lbl">Ночная надбавка %:</span><input type="number" id="rNight" value="0"></div></div>
+    <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rHoliday"> Праздничные ×2</label>
+  </div>
   <div class="row" style="margin-top:10px"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Применить</button></div>
   <button class="bt d" id="rs">Очистить всё</button>
 </div></div>
@@ -228,7 +234,7 @@ function tgAlert(msg) {
 }
 
 const M = {D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
-const defaultState = {s:{},n:{},o:{},pro:false,proPlan:null,proUntil:0,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false}};
+const defaultState = {s:{},n:{},o:{},s2:{},pro:false,proPlan:null,proUntil:0,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false,brk:0,night:0,holiday:false}};
 let st = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('sm_mass_v1') || '{}'));
 if (!st.pay) st.pay = {...defaultState.pay};
 
@@ -246,7 +252,10 @@ function isProActive() {
 function syncCloudPro(save) {
   const w = window.Telegram && window.Telegram.WebApp;
   if (!w || !w.CloudStorage) return;
-  if (save) { w.CloudStorage.setItem('is_pro', isProActive() ? '1' : '0'); }
+  if (save) {
+    w.CloudStorage.setItem('is_pro', isProActive() ? '1' : '0');
+    if (isProActive()) w.CloudStorage.setItem('data', JSON.stringify({s:st.s,n:st.n,o:st.o,pay:st.pay}));
+  }
   else { w.CloudStorage.getItem('is_pro', (err, val) => { if (!err && val === '1' && !isProActive()) { st.pro = true; sv(); updProUI(); } }); }
 }
 
@@ -254,6 +263,7 @@ function updProUI() {
   const active = isProActive();
   cloudHint.classList.toggle('hide', active);
   proBadge.classList.toggle('on', active);
+  proPayFields.style.display = active ? 'block' : 'none';
 }
 
 let proFocus = null;
@@ -393,13 +403,13 @@ function rn() {
   const fd = new Date(y, m, 1).getDay(), so = fd === 0 ? 6 : fd - 1, dm = new Date(y, m + 1, 0).getDate();
   const t = new Date(), tk = fk(t.getFullYear(), t.getMonth(), t.getDate());
   tdHint.style.display = (y !== t.getFullYear() || m !== t.getMonth()) ? 'block' : 'none';
-  let d1 = 0, d2 = 0, d3 = 0, oh = 0;
+  let d1 = 0, d2 = 0, d3 = 0, oh = 0, vacCount = 0;
   let emptyCells = '';
   for (let i = 0; i < so; i++) emptyCells += '<div class="cl e"></div>';
   gr.innerHTML = emptyCells;
   for (let d = 1; d <= dm; d++) {
-    const k = fk(y, m, d), no = st.n[k], ov = Number(st.o[k] || 0), tp = st.s[k];
-    if (tp === 'D') d1++; if (tp === 'N') d2++; if (tp === 'S') d3++; oh += ov;
+    const k = fk(y, m, d), no = st.n[k], ov = Number(st.o[k] || 0), tp = st.s[k], tp2 = st.s2[k];
+    if (tp === 'D') d1++; if (tp === 'N') d2++; if (tp === 'S') d3++; oh += ov; if (tp === 'U') vacCount++;
     const c = document.createElement('div');
     let cls = 'cl' + (k === tk ? ' td' : '') + (vacMode && vacStart === k ? ' sel' : '');
     if (ov > 0 && !tp) cls += ' tint-OT'; else if (tp && M[tp]) cls += ` tint-${tp}`;
@@ -411,6 +421,7 @@ function rn() {
     } else if (ov > 0) {
       inner += `<span class="cl-ico">💰</span><span class="ot-tg">+${ov} ч</span>`;
     }
+    if (tp2) inner += `<span class="tg" style="background:rgba(245,158,11,.25);color:var(--ot-txt);margin-top:2px">${M[tp2][2]} ${M[tp2][0]}</span>`;
     if (no) inner += `<i class="dt"></i>`;
     c.innerHTML = inner;
     c.onclick = () => {
@@ -440,15 +451,43 @@ function rn() {
   let basePay = p.mode === 'hour'
     ? ((d1 + d2) * Number(p.hLen || 12) + d3 * Number(p.sLen || 24)) * Number(p.rH || 0)
     : d1 * Number(p.rD || 0) + d2 * Number(p.rN || 0) + d3 * Number(p.rS || 0);
+  if (isProActive()) {
+    basePay *= (1 + Number(p.night || 0) / 100);
+    if (p.holiday) basePay *= 1.15;
+    basePay = Math.max(0, basePay - (d1 + d2 + d3) * Number(p.brk || 0));
+  }
   const extraPay = oh * Number(p.rO || 0);
   let gross = basePay + extraPay + Number(p.bonus || 0);
   let net = p.tax ? Math.round(gross * 0.87) : gross;
+  if (isProActive() && vacCount > 0 && (d1 + d2 + d3) > 0) {
+    net += Math.round(vacCount * (basePay / (d1 + d2 + d3 || 1)));
+  }
   let toPay = Math.max(0, net - Number(p.adv || 0));
   sTotalPay.textContent = `${toPay.toLocaleString('ru-RU')} ₽`;
   sPaySub.textContent = Number(p.adv || 0) > 0
     ? `Остаток (всего ${net.toLocaleString('ru-RU')} ₽)`
     : (p.tax ? 'На руки (после 13%)' : 'Итого за месяц');
   sExtra.textContent = `${oh} ч · ${extraPay.toLocaleString('ru-RU')} ₽`;
+
+  const exp = document.getElementById('proExpHint');
+  if (isProActive() && st.proPlan === 'month') {
+    const days = Math.ceil((st.proUntil - Date.now()) / 864e5);
+    if (days <= 3 && days > 0) {
+      document.getElementById('proExpDays').textContent = days;
+      exp.classList.remove('hide');
+    } else exp.classList.add('hide');
+  } else exp.classList.add('hide');
+
+  const mh = document.getElementById('monthHint');
+  if (!isProActive() && t.getDate() <= 3) {
+    const ny = t.getFullYear(), nm = t.getMonth() + 1, ndm = new Date(ny, nm + 1, 0).getDate();
+    let has = false;
+    for (let d = 1; d <= ndm; d++) {
+      const k = fk(ny, nm, d);
+      if (st.s[k]) { has = true; break; }
+    }
+    mh.classList.toggle('hide', has);
+  } else mh.classList.add('hide');
 }
 
 function slideMonth(dir) {
@@ -566,6 +605,9 @@ function openSetup() {
   rO.value = p.rO ?? 350; rOH.value = p.rO ?? 350;
   rH.value = p.rH ?? 300; hLen.value = p.hLen ?? 12; sLen.value = p.sLen ?? 24;
   rBonus.value = p.bonus ?? 0; rAdv.value = p.adv ?? 0; rTax.checked = !!p.tax;
+  document.getElementById('rBreak').value = p.brk ?? 0;
+  document.getElementById('rNight').value = p.night ?? 0;
+  document.getElementById('rHoliday').checked = !!p.holiday;
   togglePayFields(); rc();
   if (!sd.value) sd.value = fk(cd.getFullYear(), cd.getMonth(), 1);
   m2.classList.add('on');
@@ -588,7 +630,10 @@ ac.onclick = () => {
     sLen: Number(sLen.value) || 24,
     bonus: Number(rBonus.value) || 0,
     adv: Number(rAdv.value) || 0,
-    tax: rTax.checked
+    tax: rTax.checked,
+    brk: Number(document.getElementById('rBreak').value) || 0,
+    night: Number(document.getElementById('rNight').value) || 0,
+    holiday: document.getElementById('rHoliday').checked
   };
   if (pt.length && sd.value) {
     const [y, m, d] = sd.value.split('-').map(Number);
@@ -626,6 +671,13 @@ grWrap.addEventListener('touchend', e => {
 });
 
 document.getElementById('clearTplBtn').onclick = clearTemplate;
+document.getElementById('proExpHint').onclick = () => openPro();
+document.getElementById('monthHint').onclick = () => {
+  const t = new Date();
+  cd = new Date(t.getFullYear(), t.getMonth() + 1, 1);
+  rn();
+};
+
 updProUI();
 updTh();
 </script>
