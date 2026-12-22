@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Мой График и Зарплата</title>
+<title>Мой График · Смены и Зарплата</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -21,130 +21,222 @@
 
 <style>
 :root{
-  --bg:#f4f6f9;--grad:linear-gradient(135deg,#e0e7ff 0%,#f8fafc 50%,#dcfce7 100%);
-  --sec:rgba(255,255,255,.78);--cell:rgba(255,255,255,.9);--txt:#0f172a;--mut:#64748b;
-  --acc:#2563eb;--brd:rgba(15,23,42,.08);--sel:rgba(243,232,255,.9);--vh-bg:rgba(243,232,255,.95);
-  --vh-txt:#6b21a8;--ot-bg:rgba(254,243,199,.95);--ot-txt:#b45309;--del-bg:#fee2e2;--del-txt:#b91c1c;
-  --inc:#16a34a;--pro:#f59e0b;--spring:cubic-bezier(0.22,1,0.36,1);
-  --bg-D:rgba(254,240,138,.55);--bg-N:rgba(199,210,254,.55);--bg-S:rgba(254,202,202,.55);
-  --bg-O:rgba(254,215,170,.55);--bg-V:rgba(220,252,231,.55);--bg-U:rgba(243,232,255,.65);
-  --bg-OT:rgba(253,230,138,.65)
+  --spring:cubic-bezier(0.22,1,0.36,1);
+  --inc:#16b981;--ot:#d49b28;--pro:#f59e0b;
+  --vh-bg:rgba(124,58,237,.22);--vh-txt:#a78bfa;
+  --del-bg:#7f1d1d;--del-txt:#fca5a5;
 }
-body.dk{
-  --bg:#09090b;--grad:linear-gradient(135deg,#0f172a 0%,#09090b 55%,#1e1b4b 100%);
-  --sec:rgba(24,24,27,.78);--cell:rgba(39,39,42,.7);--txt:#f8fafc;--mut:#a1a1aa;
-  --acc:#60a5fa;--brd:rgba(255,255,255,.12);--sel:rgba(88,28,135,.68);--vh-bg:rgba(59,7,100,.88);
-  --vh-txt:#e9d5ff;--ot-bg:rgba(120,53,15,.75);--ot-txt:#fde68a;--del-bg:#450a0a;--del-txt:#fca5a5;
-  --inc:#4ade80;--pro:#fbbf24;
-  --bg-D:rgba(250,204,21,.22);--bg-N:rgba(99,102,241,.24);--bg-S:rgba(239,68,68,.24);
-  --bg-O:rgba(249,115,22,.22);--bg-V:rgba(34,197,94,.20);--bg-U:rgba(168,85,247,.24);
-  --bg-OT:rgba(245,158,11,.26)
+body.dark{
+  --bg:#08090d;--card:#191b22;--cell:#20232b;
+  --text:#f7f7fa;--muted:#a2a7b3;--border:#30333c;
+  --accent:#3985ff;--shadow:0 5px 20px #0005;
+  --sel:#3985ff20;
+  --bg-D:#e5b83d30;--bg-N:#6366f130;--bg-S:#ef444430;
+  --bg-O:#f9731630;--bg-V:#22c55e28;--bg-U:#a78bfa38;--bg-OT:#f59e0b30;
 }
-*{box-sizing:border-box;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+body.light{
+  --bg:#edf2fa;--card:#ffffffc9;--cell:#ffffff;
+  --text:#111827;--muted:#64748b;--border:#ffffff;
+  --accent:#1677ff;--shadow:0 5px 20px #9aaccb35;
+  --sel:#1677ff18;
+  --bg-D:#fde68a80;--bg-N:#c7d2fe80;--bg-S:#fecaca80;
+  --bg-O:#fed7aa80;--bg-V:#bbf7d080;--bg-U:#e9d5ff90;--bg-OT:#fde68a90;
+}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 html,body{margin:0;padding:0;overflow-x:hidden;overscroll-behavior:none}
-body{padding:12px 12px 92px;background-color:var(--bg);background-image:var(--grad);background-attachment:fixed;color:var(--txt);min-height:100vh}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.top-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-bottom:10px;width:100%}
-.box{background:var(--sec);border:1px solid var(--brd);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:10px;margin-bottom:10px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:hidden}
-.nav,.cl,.bt,.op div,.ot-btn,.ch,.preset,#mtWrap,.pro-pill,.pro-card,.link-hint,.hint-card{transition:transform .22s var(--spring),opacity .18s ease,background-color .2s ease;will-change:transform}
-.nav:active,.bt:active,.op div:active,.ot-btn:active,.ch:active,.preset:active,#mtWrap:active,.pro-pill:active,.pro-card:active,.link-hint:active,.hint-card:active{transform:scale(0.94);opacity:0.86}
-.cl:active{transform:scale(0.91)}
-.nav{border:1px solid var(--brd);background:var(--sec);color:var(--txt);border-radius:13px;width:38px;height:38px;font-size:19px;font-weight:600;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+body{
+  padding:14px 14px 96px;background:var(--bg);color:var(--text);
+  min-height:100vh;transition:background .25s,color .25s;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+.header,.month-name,.card,.calendar,.hint-card,.bar,.nav button,.md{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:24px;box-shadow:var(--shadow);
+}
+.header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{font-size:16px;font-weight:700;line-height:1.25}
+.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.logo-box{width:40px;height:40px;border-radius:13px;background:var(--cell);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-box svg{width:24px;height:24px;stroke:var(--accent)}
 .pro-badge{font-size:10px;font-weight:800;color:var(--inc);border:1px solid var(--inc);border-radius:8px;padding:2px 6px;display:none;margin-left:6px;vertical-align:middle}
 .pro-badge.on{display:inline-block}
-.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;text-align:center}
-.st div,.pay-bar div{background:var(--cell);border:1px solid var(--brd);padding:7px 4px;border-radius:13px}
-.st b,.pay-bar b{display:block;font-size:15px;font-weight:700}
-.st span,.pay-bar span{font-size:11px;color:var(--mut);font-weight:600}
-.pay-bar{display:grid;grid-template-columns:1.25fr 1fr;gap:6px;text-align:center;margin-top:6px;cursor:pointer}
-.pay-sub{font-size:10px;color:var(--acc);margin-top:4px;font-weight:600;cursor:pointer;display:inline-block}
-.wk,.gr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
-.wk{font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:700}
+
+.month{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.month button.nav-arrow{width:42px;height:42px;border:0;background:var(--card);border-radius:16px;font-size:20px;font-weight:600;box-shadow:var(--shadow);flex-shrink:0}
+.month-name{border:0;padding:11px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px;text-transform:capitalize}
+.month-actions{display:flex;gap:6px}
+.month button.theme-btn{width:42px;height:42px;border:0;background:var(--card);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex-shrink:0}
+.theme-btn svg{width:20px;height:20px;stroke:var(--text)}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.card{padding:14px;min-height:92px}
+.stat{display:flex;align-items:center;gap:12px}
+.ico-box{width:40px;height:40px;border-radius:13px;background:var(--cell);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico-box svg{width:22px;height:22px;stroke:var(--accent);fill:none}
+.num{font-size:22px;font-weight:750;line-height:1.15}
+.caption{font-size:12px;color:var(--muted);margin-top:3px}
+.salary{color:var(--inc)}.overtime{color:var(--ot)}
+.pay-sub{font-size:11px;color:var(--accent);margin-top:4px;font-weight:600}
+.st.auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;text-align:center}
+.st.auto div{background:var(--cell);border:1px solid var(--border);padding:7px 4px;border-radius:14px}
+.st.auto b{display:block;font-size:15px;font-weight:700}
+.st.auto span{font-size:11px;color:var(--muted);font-weight:600}
+
+.calendar{padding:12px;margin-bottom:14px}
+.wk,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.wk{margin-bottom:10px}
+.wk div{color:var(--muted);font-weight:600;padding:4px 0;font-size:13px}
 #grWrap{overflow:hidden;touch-action:pan-y}
 .gr{will-change:transform,opacity}
-.cl{aspect-ratio:1/1.28;border-radius:12px;background:var(--cell);border:1px solid var(--brd);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px;position:relative;user-select:none;cursor:pointer}
-.cl>b{font-weight:700;line-height:1}.cl-ico{font-size:14px;line-height:1}
+.cl{background:var(--cell);border-radius:15px;min-width:0;min-height:76px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:1px solid var(--border);position:relative;user-select:none;cursor:pointer;transition:transform .18s var(--spring)}
+.cl:active{transform:scale(.94)}
+.cl>b{font-size:16px;font-weight:700;line-height:1}
+.cl-ico{font-size:19px;line-height:24px}
 .cl.e{border:0;background:0;pointer-events:none}
-.cl.td{outline:2px solid var(--acc);outline-offset:-2px}
+.cl.td{outline:2px solid var(--accent);outline-offset:-2px}
 .cl.sel{outline:2.5px solid #a855f7;outline-offset:-2px;background:var(--sel)}
-.cl.tint-D{background:var(--bg-D)}.cl.tint-N{background:var(--bg-N)}.cl.tint-S{background:var(--bg-S)}.cl.tint-O{background:var(--bg-O)}.cl.tint-V{background:var(--bg-V)}.cl.tint-U{background:var(--bg-U)}.cl.tint-OT{background:var(--bg-OT)}
-.tg{font-size:9px;font-weight:700;padding:1.5px 3px;border-radius:6px;width:92%;line-height:1.15}
-.ot-tg{font-size:9px;font-weight:700;padding:1.5px 2px;border-radius:6px;width:92%;background:var(--ot-bg);color:var(--ot-txt);line-height:1.15}
-.dt{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
-.cD{background:#fef08a;color:#854d0e}.cN{background:#c7d2fe;color:#1e3a8a}.cS{background:#fecaca;color:#991b1b}.cO{background:#fed7aa;color:#9a3412}.cV{background:#dcfce7;color:#166534}.cU{background:#f3e8ff;color:#6b21a8}.cOT{background:var(--ot-bg);color:var(--ot-txt)}
-.v-hint{display:none;background:var(--vh-bg);color:var(--vh-txt);padding:10px 12px;border-radius:13px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
-.v-hint.on{display:block}
-.hint-card{background:var(--sec);border:1px solid var(--brd);border-radius:14px;padding:10px 12px;font-size:12px;color:var(--mut);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.hint-card b{color:var(--txt);font-weight:700}
-.hint-card .arrow{color:var(--acc);font-weight:700;font-size:13px;flex-shrink:0}
+.cl.tint-D{background:var(--bg-D)}.cl.tint-N{background:var(--bg-N)}.cl.tint-S{background:var(--bg-S)}
+.cl.tint-O{background:var(--bg-O)}.cl.tint-V{background:var(--bg-V)}.cl.tint-U{background:var(--bg-U)}
+.cl.tint-OT{background:var(--bg-OT)}
+.tg{font-size:10px;font-weight:700;padding:3px 2px;border-radius:20px;width:92%;line-height:1.1;background:#858b9922;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ot-tg{font-size:9px;font-weight:700;padding:3px 2px;border-radius:20px;width:92%;line-height:1.1;background:var(--ot);color:#2a1a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cD{background:#e5b83d;color:#513900}.cN{background:#818cf8;color:#1e1b4b}.cS{background:#f87171;color:#450a0a}
+.cO{background:#fb923c;color:#431407}.cV{background:#4ade80;color:#052e16}.cU{background:#c084fc;color:#3b0764}.cOT{background:var(--ot);color:#2a1a00}
+.dt{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+.hint-card{padding:13px 15px;font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.hint-card b{color:var(--text);font-weight:700}
+.hint-card .arrow{color:var(--accent);font-weight:700}
 .hint-card.hide{display:none}
-.bar{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--sec);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--brd);display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;z-index:5}
-.bt{width:100%;padding:12px 6px;border:0;border-radius:13px;font-size:14px;font-weight:600;background:var(--acc);color:#fff;cursor:pointer}
-.bt.s{background:var(--cell);color:var(--txt);border:1px solid var(--brd)}
-.bt.v{background:var(--cell);color:var(--txt);border:1px solid var(--brd)}
-.bt.v.act{background:#7e22ce;color:#fff}
-.bt.d{background:var(--del-bg);color:var(--del-txt);margin-top:8px}
-.bg{position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:flex-end;z-index:9;display:flex;opacity:0;pointer-events:none;transition:opacity .26s ease}
+.v-hint{display:none;background:var(--vh-bg);color:var(--vh-txt);padding:10px 12px;border-radius:14px;font-size:13px;font-weight:600;margin-bottom:10px;text-align:center}
+.v-hint.on{display:block}
+
+.bar{position:fixed;bottom:10px;left:10px;right:10px;padding:8px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;z-index:5;background:var(--card)}
+.bt{border:0;padding:13px 6px;border-radius:18px;font-size:12px;font-weight:600;background:var(--cell);color:var(--text);display:flex;align-items:center;justify-content:center;gap:6px}
+.bt svg{width:18px;height:18px;stroke:currentColor;fill:none;flex-shrink:0}
+.bt.main{background:var(--accent);color:#fff;box-shadow:0 4px 16px #1677ff55}
+.bt.act{background:#7e22ce;color:#fff}
+
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;z-index:9;display:flex;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .bg.on{opacity:1;pointer-events:auto}
-.md{background:var(--bg);color:var(--txt);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .34s var(--spring)}
+.md{
+  background:var(--bg);color:var(--text);width:100%;border-radius:26px 26px 0 0;
+  padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .34s var(--spring);
+  border-bottom:0;
+}
 .bg.on .md{transform:translateY(0)}
+.md h3{margin:0 0 10px;font-size:18px}
+
 .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.op div{padding:11px;border-radius:11px;border:1px solid rgba(128,128,128,.25);text-align:center;font-weight:600;cursor:pointer}
-.ot-sub{display:none;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;padding:8px;background:rgba(128,128,128,.12);border-radius:13px}
+.op div{padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--cell);text-align:center;font-weight:600;cursor:pointer;font-size:14px}
+.ot-sub{display:none;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;padding:8px;background:var(--cell);border-radius:14px}
 .ot-sub.on{display:grid}
-.ot-btn{padding:9px 4px;border-radius:9px;border:0;background:var(--cell);color:var(--ot-txt);font-weight:700;font-size:13px;cursor:pointer}
-.ot-btn.del{grid-column:span 4;background:var(--del-bg);color:var(--del-txt);padding:9px 4px;margin-top:2px}
-.ot-pro-hint{display:none;font-size:11px;color:var(--acc);font-weight:600;margin:-4px 0 8px;cursor:pointer;text-align:center}
+.ot-btn{padding:9px 4px;border-radius:10px;border:0;background:var(--card);color:var(--ot);font-weight:700;font-size:13px;cursor:pointer}
+.ot-btn.del{grid-column:span 4;background:var(--del-bg);color:var(--del-txt);padding:9px 4px}
+.ot-pro-hint{display:none;font-size:11px;color:var(--accent);font-weight:600;margin:-2px 0 8px;cursor:pointer;text-align:center}
 .ot-pro-hint.on{display:block}
-input,select,textarea{width:100%;min-width:0;max-width:100%;height:44px;padding:10px 11px;border-radius:11px;border:1px solid rgba(128,128,128,.25);background:var(--cell);color:var(--txt);margin:5px 0 10px;font-size:15px;-webkit-appearance:none;appearance:none}
+
+input,select,textarea{width:100%;min-width:0;max-width:100%;height:44px;padding:10px 12px;border-radius:13px;border:1px solid var(--border);background:var(--cell);color:var(--text);margin:5px 0 10px;font-size:15px;-webkit-appearance:none;appearance:none}
 textarea{height:auto}
 input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18px;height:18px;padding:0;margin:0;flex-shrink:0}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.preset{padding:7px 11px;border-radius:10px;border:1px solid var(--brd);background:var(--cell);color:var(--txt);font-size:12px;font-weight:700;cursor:pointer}
-.cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:rgba(128,128,128,.1);border-radius:11px;margin:6px 0}
-.ch{padding:6px 9px;border-radius:8px;border:0;font-size:12px;font-weight:700;cursor:pointer}
-.lbl{font-size:12px;color:var(--mut);margin-top:8px;display:block;font-weight:600}
+.preset{padding:7px 11px;border-radius:11px;border:1px solid var(--border);background:var(--cell);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.cb{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:8px;background:var(--cell);border-radius:13px;margin:6px 0}
+.ch{padding:6px 9px;border-radius:9px;border:0;font-size:12px;font-weight:700;cursor:pointer}
+.lbl{font-size:12px;color:var(--muted);margin-top:8px;display:block;font-weight:600}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.pro-card{background:var(--cell);border:1px solid var(--brd);border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
-.pro-card.hl{border-color:var(--pro);box-shadow:0 0 0 2px rgba(245,158,11,.25)}
-.pro-card h4{margin:0 0 4px;font-size:14px;font-weight:800}
-.pro-card p{margin:0;font-size:12px;color:var(--mut);line-height:1.35}
+.link-hint{font-size:11px;color:var(--accent);font-weight:600;cursor:pointer;margin-top:4px;display:inline-block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bt.s{background:var(--cell);color:var(--text);border:1px solid var(--border)}
+.bt.d{background:var(--del-bg);color:var(--del-txt);margin-top:8px}
+
 .pro-title{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 6px}
 .pro-title b{font-size:20px}
 .pro-price{font-size:13px;color:var(--pro);font-weight:800}
-.pro-note{font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
-.link-hint{font-size:11px;color:var(--acc);font-weight:600;cursor:pointer;margin-top:4px;display:inline-block}
+.pro-sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pro-card{background:var(--cell);border:1px solid var(--border);border-radius:16px;padding:12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.pro-card.hl{border-color:var(--pro);box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+.pro-card .pi{font-size:22px;line-height:1;margin-bottom:6px}
+.pro-card h4{margin:0 0 4px;font-size:13px;font-weight:800}
+.pro-card p{margin:0;font-size:11px;color:var(--muted);line-height:1.35}
+.pro-note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+.pro-sticky{position:sticky;bottom:0;background:var(--bg);padding-top:10px}
 </style>
 </head>
-<body>
-<div class="top-grid">
-  <div style="display:flex;gap:6px"><button class="nav" id="pv">‹</button></div>
-  <div id="mtWrap" style="text-align:center;cursor:pointer;background:var(--sec);border:1px solid var(--brd);padding:6px 14px;border-radius:13px"><b id="mt" style="font-size:17px;text-transform:capitalize;display:block"></b><span class="pro-badge" id="proBadge">PRO</span><span id="tdHint" style="font-size:10px;color:var(--acc);display:none">Вернуться в сегодня</span></div>
-  <div style="display:flex;justify-content:flex-end;gap:6px"><button class="nav" id="thBtn">☀️</button><button class="nav" id="nx">›</button></div>
+<body class="dark">
+<div class="header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+    </div>
+    <div>
+      <div class="brand">Мой График · Смены и Зарплата<span class="pro-badge" id="proBadge">PRO</span></div>
+      <div class="sub">мини-приложение</div>
+    </div>
+  </div>
+  <div style="font-size:20px;font-weight:700;letter-spacing:2px;color:var(--muted)">•••</div>
 </div>
+
+<div class="month">
+  <button class="nav-arrow" id="pv">‹</button>
+  <button class="month-name" id="mtWrap"><span id="mt"></span><span id="tdHint" style="font-size:10px;color:var(--accent);display:none"> · сегодня</span></button>
+  <div class="month-actions">
+    <button class="theme-btn" id="thBtn"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+    <button class="nav-arrow" id="nx">›</button>
+  </div>
+</div>
+
 <div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
-<div class="box">
-  <div class="st" id="stRow"></div>
-  <div class="pay-bar" id="payBox"><div><b id="sTotalPay" style="color:var(--inc)">0 ₽</b><span id="sPaySub">Итого за месяц</span><div class="pay-sub" id="ratesLink">Настроить ставки →</div></div><div><b id="sExtra" style="color:var(--ot-txt)">0 ч · 0 ₽</b><span>Подработки</span></div></div>
+
+<div class="stats">
+  <div class="card stat">
+    <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+    <div><div class="num" id="sD">0</div><div class="caption">День</div></div>
+  </div>
+  <div class="card stat">
+    <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+    <div><div class="num" id="sT">0</div><div class="caption">Всего</div></div>
+  </div>
+  <div class="card stat" id="payBox" style="cursor:pointer">
+    <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+    <div><div class="num salary" id="sTotalPay">0 ₽</div><div class="caption" id="sPaySub">Итого за месяц</div></div>
+  </div>
+  <div class="card stat">
+    <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+    <div><div class="num overtime" id="sExtra">0 ч · 0 ₽</div><div class="caption">Переработки</div></div>
+  </div>
 </div>
-<div class="box" id="calBox"><div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div><div id="grWrap"><div class="gr" id="gr"></div></div></div>
+<div class="st auto" id="stRow" style="margin-bottom:14px"></div>
+
+<div class="calendar">
+  <div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
+  <div id="grWrap"><div class="gr" id="gr"></div></div>
+</div>
+
 <div class="hint-card hide" id="proExpHint"><span>⏳ <b>PRO истекает через <span id="proExpDays">3</span> дн.</b> Продлить за 99 ⭐ →</span><span class="arrow">›</span></div>
 <div class="hint-card hide" id="monthHint"><span>📅 <b>Заполните график на следующий месяц</b> →</span><span class="arrow">›</span></div>
-<div class="hint-card" id="cloudHint" onclick="openPro('cloud')"><span>🔒 График только на этом телефоне. <b>Сохранить в облако → PRO</b></span><span class="arrow">›</span></div>
-<div class="bar"><button class="bt v" id="vacBtn">Отпуск</button><button class="bt s" id="shareBtn">Поделиться</button><button class="bt" id="oc">График и ЗП</button></div>
+<div class="hint-card" id="cloudHint"><span>🔒 График только на этом телефоне. <b>Сохранить в облако →</b></span><span class="arrow">›</span></div>
+
+<div class="bar">
+  <button class="bt" id="vacBtn">Отпуск</button>
+  <button class="bt" id="shareBtn">Поделиться</button>
+  <button class="bt main" id="oc">График и ЗП</button>
+</div>
 
 <div class="bg" id="m1"><div class="md">
-  <b id="dT" style="font-size:18px"></b>
-  <div class="op"><div class="cD" data-t="D">☀️ День</div><div class="cN" data-t="N">🌙 Ночь</div><div class="cS" data-t="S">🔥 Сутки</div><div class="cO" data-t="O">💤 Отсып</div><div class="cV" data-t="V">🏠 Вых</div><div class="cU" data-t="U">🌴 Отп</div><div class="cOT" id="otToggle" style="grid-column:span 2">💰 Подработка ▾</div></div>
-  <div class="ot-pro-hint" id="otProHint" onclick="cm('m1');openPro('multi')">💼 Ведёте две работы? Раздельный график → PRO</div>
+  <h3 id="dT"></h3>
+  <div class="op"><div class="cD" data-t="D">☀️ День</div><div class="cN" data-t="N">🌙 Ночь</div><div class="cS" data-t="S">🔥 Сутки</div><div class="cO" data-t="O">💤 Отсып</div><div class="cV" data-t="V">🏠 Вых</div><div class="cU" data-t="U">🌴 Отп</div><div class="cOT" id="otToggle" style="grid-column:span 2">💰 Переработка ▾</div></div>
+  <div class="ot-pro-hint" id="otProHint">💼 Ведёте две работы? Раздельный график → PRO</div>
   <div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="4">+4ч</button><button class="ot-btn" data-ot="8">+8ч</button><button class="ot-btn" data-ot="12">+12ч</button><button class="ot-btn" data-ot="24">+24ч</button><button class="ot-btn del" data-ot="0">Убрать</button></div>
   <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить</div></div>
   <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
-  <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt" id="sn">Сохранить</button></div>
+  <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt main" id="sn">Сохранить</button></div>
 </div></div>
 
 <div class="bg" id="m2"><div class="md">
-  <b style="font-size:18px">График и зарплата</b>
+  <h3>График и зарплата</h3>
   <div class="presets">
     <button class="preset" onclick="setPreset(['D','D','V','V'])">2/2</button>
     <button class="preset" onclick="setPreset(['D','N','O','V'])">Д/Н/2В</button>
@@ -157,46 +249,48 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div class="row" style="margin:6px 0 10px"><button class="bt s" id="clearTplBtn" style="padding:8px 10px;font-size:12px">Очистить шаблон</button></div>
   <div class="grid2"><div><span class="lbl">Старт цикла:</span><input type="date" id="sd"></div><div><span class="lbl">Период:</span><select id="dc"><option value="30">1 мес</option><option value="90">3 мес</option><option value="365" selected>1 год</option></select></div></div>
   <select id="payMode" onchange="togglePayFields()"><option value="shift">За смену</option><option value="hour">За час</option></select>
-  <div id="shiftRates" class="grid2"><div><span class="lbl">День ₽:</span><input type="number" id="rD" value="3000"></div><div><span class="lbl">Ночь ₽:</span><input type="number" id="rN" value="3500"></div><div><span class="lbl">Сутки ₽:</span><input type="number" id="rS" value="5500"></div><div><span class="lbl">Подраб ₽/ч:</span><input type="number" id="rO" value="350"></div></div>
-  <div id="hourRates" class="grid2" style="display:none"><div><span class="lbl">Час ₽:</span><input type="number" id="rH" value="300"></div><div><span class="lbl">Часов Д/Н:</span><input type="number" id="hLen" value="12"></div><div><span class="lbl">Часов Сутки:</span><input type="number" id="sLen" value="24"></div><div><span class="lbl">Подраб ₽/ч:</span><input type="number" id="rOH" value="350"></div></div>
+  <div id="shiftRates" class="grid2"><div><span class="lbl">День ₽:</span><input type="number" id="rD" value="3000"></div><div><span class="lbl">Ночь ₽:</span><input type="number" id="rN" value="3500"></div><div><span class="lbl">Сутки ₽:</span><input type="number" id="rS" value="5500"></div><div><span class="lbl">Переработка ₽/ч:</span><input type="number" id="rO" value="350"></div></div>
+  <div id="hourRates" class="grid2" style="display:none"><div><span class="lbl">Час ₽:</span><input type="number" id="rH" value="300"></div><div><span class="lbl">Часов Д/Н:</span><input type="number" id="hLen" value="12"></div><div><span class="lbl">Часов Сутки:</span><input type="number" id="sLen" value="24"></div><div><span class="lbl">Переработка ₽/ч:</span><input type="number" id="rOH" value="350"></div></div>
   <div class="grid2"><div><span class="lbl">Премия ₽:</span><input type="number" id="rBonus" value="0"></div><div><span class="lbl">Аванс ₽:</span><input type="number" id="rAdv" value="0"></div></div>
-  <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rTax" style="width:18px;height:18px;margin:0"> Минус НДФЛ 13%</label>
-  <div class="link-hint" onclick="openPro('multi')">Перерывы, праздники и ночные надбавки — в расширенном расчёте PRO</div>
+  <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rTax" style="width:18px;height:18px;margin:0"> Минус НДФЛ 13% <span style="color:var(--accent);font-size:11px;font-weight:600" id="taxProTag">(PRO)</span></label>
+  <div class="link-hint" id="proHint2">Перерывы, праздники и ночные надбавки — в расширенном расчёте PRO</div>
   <div id="proPayFields" style="display:none">
     <div class="grid2"><div><span class="lbl">Перерыв мин/смена:</span><input type="number" id="rBreak" value="0"></div><div><span class="lbl">Ночная надбавка %:</span><input type="number" id="rNight" value="0"></div></div>
     <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rHoliday"> Праздничные ×2</label>
   </div>
-  <div class="row" style="margin-top:10px"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt" id="ac">Применить</button></div>
+  <div class="row" style="margin-top:10px"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt main" id="ac">Применить</button></div>
   <button class="bt d" id="rs">Очистить всё</button>
 </div></div>
 
 <div class="bg" id="m3"><div class="md">
   <div class="pro-title"><b>⭐ PRO</b><span class="pro-price">299 ⭐ или 99 ⭐/мес</span></div>
-  <div style="font-size:12px;color:var(--mut);margin-bottom:8px">Выберите, что вам важнее — всё включено в PRO.</div>
-  <div class="pro-card" data-pro="cloud" onclick="selectProCard('cloud')">
-    <h4>🔒 Боюсь потерять график</h4>
-    <p>Облачное сохранение. Сменил телефон — график вернулся. Экспорт PDF для бухгалтерии.</p>
+  <div class="pro-sub">Выберите, что важно именно вам — всё уже внутри.</div>
+  <div class="pro-grid">
+    <div class="pro-card" data-pro="cloud"><div class="pi">🔒</div><h4>График не потеряется</h4><p>Облако, восстановление при смене телефона</p></div>
+    <div class="pro-card" data-pro="months"><div class="pi">🗓</div><h4>Все месяцы</h4><p>Прошлые и будущие без ограничений</p></div>
+    <div class="pro-card" data-pro="ot"><div class="pi">⏳</div><h4>Переработки без лимита</h4><p>+4, +8, +12, +24 ч — сколько нужно</p></div>
+    <div class="pro-card" data-pro="notes"><div class="pi">📝</div><h4>Заметки без лимита</h4><p>К каждой смене, без ограничений</p></div>
+    <div class="pro-card" data-pro="money"><div class="pi">💰</div><h4>Точный расчёт</h4><p>НДФЛ, перерыв, ночные, праздничные</p></div>
+    <div class="pro-card" data-pro="vac"><div class="pi">🌴</div><h4>Отпускные</h4><p>Оценка отпускных в итоге</p></div>
+    <div class="pro-card" data-pro="second"><div class="pi">💼</div><h4>Второй график</h4><p>Основная и переработка раздельно</p></div>
+    <div class="pro-card" data-pro="couple"><div class="pi">💑</div><h4>Партнёрский режим</h4><p>Общие выходные, синхронизация</p></div>
+    <div class="pro-card" data-pro="csv"><div class="pi">📤</div><h4>Экспорт CSV</h4><p>Отчёт для бухгалтерии</p></div>
+    <div class="pro-card" data-pro="noads"><div class="pi">🚫</div><h4>Без рекламы</h4><p>Ничего не отвлекает</p></div>
   </div>
-  <div class="pro-card" data-pro="couple" onclick="selectProCard('couple')">
-    <h4>💑 У нас с партнёром разные графики</h4>
-    <p>Пригласите партнёра — приложение покажет общие выходные. Больше не нужно сверять вручную.</p>
+  <div class="pro-sticky">
+    <div class="grid2" style="margin-top:4px">
+      <button class="bt main" id="buyOnceBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706)">299 ⭐ навсегда</button>
+      <button class="bt s" id="buyMonthBtn">99 ⭐ / 30 дней</button>
+    </div>
+    <div class="pro-note">Без рекламы · Все функции · «На 30 дней» продлевается вручную</div>
+    <button class="bt s" onclick="cm('m3')" style="margin-top:8px">Закрыть</button>
   </div>
-  <div class="pro-card" data-pro="multi" onclick="selectProCard('multi')">
-    <h4>💼 Работаю на двух работах</h4>
-    <p>Второй график отдельно. Основная и подработка — раздельный расчёт зарплаты, перерывы и праздники учтены.</p>
-  </div>
-  <div class="grid2" style="margin-top:10px">
-    <button class="bt" id="buyOnceBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706)">299 ⭐ навсегда</button>
-    <button class="bt s" id="buyMonthBtn">99 ⭐ / 30 дней</button>
-  </div>
-  <div class="pro-note">Без рекламы · Все функции · «На 30 дней» продлевается вручную</div>
-  <button class="bt s" onclick="cm('m3')" style="margin-top:8px">Закрыть</button>
 </div></div>
-
 <script>
 const ADSGRAM_BLOCK_ID = 'int-66533';
 const STARS_API_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+const AD_INTERVAL_MS = 3 * 60 * 1000;
 
 let tg = null;
 function initTg() {
@@ -224,19 +318,24 @@ const haptic = (type = 'light') => {
 
 function tgConfirm(msg, cb) {
   const w = window.Telegram && window.Telegram.WebApp;
-  if (w && w.showConfirm) w.showConfirm(msg, ok => cb(ok));
-  else cb(confirm(msg));
+  if (w && w.showConfirm) {
+    try { w.showConfirm(msg, ok => cb(ok)); return; } catch (e) {}
+  }
+  cb(confirm(msg));
 }
 function tgAlert(msg) {
   const w = window.Telegram && window.Telegram.WebApp;
-  if (w && w.showAlert) w.showAlert(msg);
-  else alert(msg);
+  if (w && w.showAlert) {
+    try { w.showAlert(msg); return; } catch (e) {}
+  }
+  alert(msg);
 }
 
 const M = {D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
 const defaultState = {s:{},n:{},o:{},s2:{},pro:false,proPlan:null,proUntil:0,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false,brk:0,night:0,holiday:false}};
 let st = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('sm_mass_v1') || '{}'));
 if (!st.pay) st.pay = {...defaultState.pay};
+if (!st.s2) st.s2 = {};
 
 let dk = localStorage.getItem('sm_th') ? localStorage.getItem('sm_th') === '1' : true;
 let cd = new Date(), sk = '', pt = ['D','D','V','V'], vacMode = false, vacStart = null, tx = 0, ty = 0, swiping = false, animLock = false;
@@ -255,8 +354,11 @@ function syncCloudPro(save) {
   if (save) {
     w.CloudStorage.setItem('is_pro', isProActive() ? '1' : '0');
     if (isProActive()) w.CloudStorage.setItem('data', JSON.stringify({s:st.s,n:st.n,o:st.o,pay:st.pay}));
+  } else {
+    w.CloudStorage.getItem('is_pro', (err, val) => {
+      if (!err && val === '1' && !isProActive()) { st.pro = true; sv(); updProUI(); }
+    });
   }
-  else { w.CloudStorage.getItem('is_pro', (err, val) => { if (!err && val === '1' && !isProActive()) { st.pro = true; sv(); updProUI(); } }); }
 }
 
 function updProUI() {
@@ -264,17 +366,14 @@ function updProUI() {
   cloudHint.classList.toggle('hide', active);
   proBadge.classList.toggle('on', active);
   proPayFields.style.display = active ? 'block' : 'none';
+  taxProTag.style.display = active ? 'none' : 'inline';
+  rTax.disabled = !active;
+  if (!active) rTax.checked = false;
 }
 
 let proFocus = null;
 function openPro(focus) {
   haptic('medium');
-  if (isProActive()) {
-    tgConfirm('PRO-статус сейчас активен. Отключить его, чтобы проверить рекламный баннер?', ok => {
-      if (ok) { st.pro = false; st.proPlan = null; st.proUntil = 0; sv(); syncCloudPro(true); updProUI(); }
-    });
-    return;
-  }
   proFocus = focus || null;
   document.querySelectorAll('.pro-card').forEach(c => c.classList.remove('hl'));
   if (proFocus) {
@@ -296,9 +395,16 @@ function showAd() {
   if (window.Adsgram) {
     const AdController = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
     AdController.show().then(() => { haptic('ok'); }).catch(e => { console.log('Ad:', e); });
-  } else {
-    tgAlert('Рекламный модуль загружается.');
   }
+}
+
+let adTimer = null;
+function startAds() {
+  if (isProActive()) return;
+  setTimeout(showAd, 2500);
+  adTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && !isProActive()) showAd();
+  }, AD_INTERVAL_MS);
 }
 
 async function startBuy(plan) {
@@ -325,18 +431,12 @@ async function startBuy(plan) {
         w.openInvoice(data.invoiceLink, status => {
           if (status === 'paid') {
             if (plan === 'month') {
-              st.pro = true;
-              st.proPlan = 'month';
-              st.proUntil = Date.now() + MONTH_MS;
+              st.pro = true; st.proPlan = 'month'; st.proUntil = Date.now() + MONTH_MS;
             } else {
-              st.pro = true;
-              st.proPlan = 'once';
-              st.proUntil = 0;
+              st.pro = true; st.proPlan = 'once'; st.proUntil = 0;
             }
             sv(); syncCloudPro(true); updProUI(); cm('m3'); haptic('ok');
-            tgAlert(plan === 'month'
-              ? '✅ PRO на 30 дней активен!'
-              : '✅ PRO навсегда активен! Облако, реклама убрана, второй график и партнёрский режим доступны.');
+            tgAlert(plan === 'month' ? '✅ PRO на 30 дней активен!' : '✅ PRO навсегда активен!');
           }
         });
       } else {
@@ -355,8 +455,8 @@ buyOnceBtn.onclick = () => startBuy('once');
 buyMonthBtn.onclick = () => startBuy('month');
 
 function updTh() {
-  document.body.classList.toggle('dk', dk);
-  thBtn.textContent = dk ? '☀️' : '🌙';
+  document.body.classList.toggle('dark', dk);
+  document.body.classList.toggle('light', !dk);
   localStorage.setItem('sm_th', dk ? '1' : '0');
   rn();
 }
@@ -395,14 +495,24 @@ function applyVacRange(k1, k2) {
   } else apply();
 }
 
+function isMonthAvailable(y, m) {
+  if (isProActive()) return true;
+  const t = new Date();
+  const curY = t.getFullYear(), curM = t.getMonth();
+  let prevY = curY, prevM = curM - 1;
+  if (prevM < 0) { prevM = 11; prevY--; }
+  return (y === curY && m === curM) || (y === prevY && m === prevM);
+}
+
 function rn() {
   const y = cd.getFullYear(), m = cd.getMonth();
   const mn = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
   mt.textContent = `${mn[m]} ${y}`;
   gr.innerHTML = '';
+  const available = isMonthAvailable(y, m);
   const fd = new Date(y, m, 1).getDay(), so = fd === 0 ? 6 : fd - 1, dm = new Date(y, m + 1, 0).getDate();
   const t = new Date(), tk = fk(t.getFullYear(), t.getMonth(), t.getDate());
-  tdHint.style.display = (y !== t.getFullYear() || m !== t.getMonth()) ? 'block' : 'none';
+  tdHint.style.display = (y !== t.getFullYear() || m !== t.getMonth()) ? 'inline' : 'none';
   let d1 = 0, d2 = 0, d3 = 0, oh = 0, vacCount = 0;
   let emptyCells = '';
   for (let i = 0; i < so; i++) emptyCells += '<div class="cl e"></div>';
@@ -413,19 +523,21 @@ function rn() {
     const c = document.createElement('div');
     let cls = 'cl' + (k === tk ? ' td' : '') + (vacMode && vacStart === k ? ' sel' : '');
     if (ov > 0 && !tp) cls += ' tint-OT'; else if (tp && M[tp]) cls += ` tint-${tp}`;
+    if (!available) cls += ' locked';
     c.className = cls;
-    let inner = `<b style="font-size:13px">${d}</b>`;
+    let inner = `<b>${d}</b>`;
     if (tp && M[tp]) {
       inner += `<span class="cl-ico">${M[tp][2]}</span>`;
       inner += ov > 0 ? `<span class="ot-tg">${M[tp][0]} +${ov}ч</span>` : `<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
     } else if (ov > 0) {
       inner += `<span class="cl-ico">💰</span><span class="ot-tg">+${ov} ч</span>`;
     }
-    if (tp2) inner += `<span class="tg" style="background:rgba(245,158,11,.25);color:var(--ot-txt);margin-top:2px">${M[tp2][2]} ${M[tp2][0]}</span>`;
+    if (tp2) inner += `<span class="tg" style="background:rgba(245,158,11,.25);color:var(--ot);margin-top:2px">${M[tp2][2]} ${M[tp2][0]}</span>`;
     if (no) inner += `<i class="dt"></i>`;
     c.innerHTML = inner;
     c.onclick = () => {
       haptic('light');
+      if (!available) { tgAlert('Этот месяц доступен в PRO. Откройте все месяцы →'); openPro('months'); return; }
       if (vacMode) {
         if (!vacStart) { vacStart = k; vHint.textContent = `Начало: ${d} ${mn[m]}. Нажмите последний день`; rn(); }
         else applyVacRange(vacStart, k);
@@ -458,7 +570,7 @@ function rn() {
   }
   const extraPay = oh * Number(p.rO || 0);
   let gross = basePay + extraPay + Number(p.bonus || 0);
-  let net = p.tax ? Math.round(gross * 0.87) : gross;
+  let net = (p.tax && isProActive()) ? Math.round(gross * 0.87) : gross;
   if (isProActive() && vacCount > 0 && (d1 + d2 + d3) > 0) {
     net += Math.round(vacCount * (basePay / (d1 + d2 + d3 || 1)));
   }
@@ -466,8 +578,10 @@ function rn() {
   sTotalPay.textContent = `${toPay.toLocaleString('ru-RU')} ₽`;
   sPaySub.textContent = Number(p.adv || 0) > 0
     ? `Остаток (всего ${net.toLocaleString('ru-RU')} ₽)`
-    : (p.tax ? 'На руки (после 13%)' : 'Итого за месяц');
+    : (p.tax && isProActive() ? 'На руки (после 13%)' : 'Итого за месяц');
   sExtra.textContent = `${oh} ч · ${extraPay.toLocaleString('ru-RU')} ₽`;
+  sD.textContent = d1;
+  sT.textContent = d1 + d2 + d3;
 
   const exp = document.getElementById('proExpHint');
   if (isProActive() && st.proPlan === 'month') {
@@ -519,7 +633,7 @@ shareBtn.onclick = () => {
   for (let d = 1; d <= dm; d++) {
     const k = fk(y, m, d), tp = st.s[k], ov = Number(st.o[k] || 0);
     if ((tp && tp !== 'V') || ov > 0) {
-      lines.push(`${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')} — ${tp && M[tp] ? M[tp][2] + ' ' + M[tp][0] : ''}${ov > 0 ? ' (+' + ov + 'ч подработка)' : ''}`);
+      lines.push(`${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')} — ${tp && M[tp] ? M[tp][2] + ' ' + M[tp][0] : ''}${ov > 0 ? ' (+' + ov + 'ч переработка)' : ''}`);
     }
   }
   if (lines.length === 1) lines.push('Пока нет заполненных смен.');
@@ -528,11 +642,6 @@ shareBtn.onclick = () => {
   const w = window.Telegram && window.Telegram.WebApp;
   if (w && w.openTelegramLink) w.openTelegramLink(shareUrl);
   else { navigator.clipboard?.writeText(decodeURIComponent(text)); tgAlert('График скопирован!'); }
-  if (!isProActive()) {
-    setTimeout(() => {
-      tgConfirm('Хотите видеть общие выходные с партнёром? Это в PRO.', ok => { if (ok) openPro('couple'); });
-    }, 600);
-  }
 };
 
 function togglePayFields() {
@@ -544,12 +653,24 @@ thBtn.onclick = () => { haptic('light'); dk = !dk; updTh(); };
 mtWrap.onclick = () => { haptic('medium'); cd = new Date(); vacStart = null; rn(); };
 vacBtn.onclick = () => setVacMode(!vacMode);
 otToggle.onclick = () => { haptic('light'); otSub.classList.toggle('on'); };
-ratesLink.onclick = e => { e.stopPropagation(); openSetup(); };
+payBox.onclick = () => openSetup();
+oc.onclick = () => openSetup();
+ratesLink?.addEventListener('click', e => { e.stopPropagation(); openSetup(); });
 
 document.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => {
   haptic('medium');
   const h = Number(b.dataset.ot);
-  if (h > 0) st.o[sk] = h; else delete st.o[sk];
+  if (h > 0) {
+    if (!isProActive()) {
+      const mKey = `${cd.getFullYear()}-${String(cd.getMonth() + 1).padStart(2, '0')}`;
+      const cnt = Object.keys(st.o).filter(k => k.startsWith(mKey) && Number(st.o[k]) > 0).length;
+      if (cnt >= 2 && !st.o[sk]) {
+        tgAlert('Переработка: бесплатно до 2 в месяц. В PRO — без ограничений.');
+        cm('m1'); openPro('ot'); return;
+      }
+    }
+    st.o[sk] = h;
+  } else delete st.o[sk];
   sv(); rn(); cm('m1');
 });
 
@@ -563,7 +684,13 @@ document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
 sn.onclick = () => {
   haptic('ok');
   const v = nt.value.trim();
-  if (v) st.n[sk] = v; else delete st.n[sk];
+  if (v) {
+    if (!isProActive() && st.n[sk]) {
+      tgAlert('Заметки: бесплатно 1 в день. В PRO — без ограничений.');
+      cm('m1'); openPro('notes'); return;
+    }
+    st.n[sk] = v;
+  } else delete st.n[sk];
   sv(); rn(); cm('m1');
 };
 
@@ -604,7 +731,7 @@ function openSetup() {
   rD.value = p.rD ?? 3000; rN.value = p.rN ?? 3500; rS.value = p.rS ?? 5500;
   rO.value = p.rO ?? 350; rOH.value = p.rO ?? 350;
   rH.value = p.rH ?? 300; hLen.value = p.hLen ?? 12; sLen.value = p.sLen ?? 24;
-  rBonus.value = p.bonus ?? 0; rAdv.value = p.adv ?? 0; rTax.checked = !!p.tax;
+  rBonus.value = p.bonus ?? 0; rAdv.value = p.adv ?? 0; rTax.checked = !!(p.tax && isProActive());
   document.getElementById('rBreak').value = p.brk ?? 0;
   document.getElementById('rNight').value = p.night ?? 0;
   document.getElementById('rHoliday').checked = !!p.holiday;
@@ -612,9 +739,6 @@ function openSetup() {
   if (!sd.value) sd.value = fk(cd.getFullYear(), cd.getMonth(), 1);
   m2.classList.add('on');
 }
-
-oc.onclick = openSetup;
-payBox.onclick = openSetup;
 
 ac.onclick = () => {
   haptic('ok');
@@ -630,7 +754,7 @@ ac.onclick = () => {
     sLen: Number(sLen.value) || 24,
     bonus: Number(rBonus.value) || 0,
     adv: Number(rAdv.value) || 0,
-    tax: rTax.checked,
+    tax: isProActive() ? rTax.checked : false,
     brk: Number(document.getElementById('rBreak').value) || 0,
     night: Number(document.getElementById('rNight').value) || 0,
     holiday: document.getElementById('rHoliday').checked
@@ -649,7 +773,7 @@ ac.onclick = () => {
 
 rs.onclick = () => {
   haptic('err');
-  tgConfirm('Удалить все смены, подработки и заметки?', ok => {
+  tgConfirm('Удалить все смены, переработки и заметки?', ok => {
     if (ok) { st.s = {}; st.n = {}; st.o = {}; sv(); rn(); cm('m2'); }
   });
 };
@@ -677,9 +801,16 @@ document.getElementById('monthHint').onclick = () => {
   cd = new Date(t.getFullYear(), t.getMonth() + 1, 1);
   rn();
 };
+cloudHint.onclick = () => openPro('cloud');
+document.querySelectorAll('.pro-card').forEach(c => {
+  c.onclick = () => selectProCard(c.dataset.pro);
+});
+otProHint.onclick = () => { cm('m1'); openPro('second'); };
+
 updProUI();
 updTh();
 window.addEventListener('load', updProUI);
+startAds();
 </script>
 </body>
 </html>
