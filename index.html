@@ -788,7 +788,13 @@ document.querySelectorAll('.pro-card').forEach(c => {
   c.onclick = () => selectProCard(c.dataset.pro);
 });
 otProHint.onclick = () => { cm('m1'); openPro('second'); };
-
+if (Object.keys(st.s).length === 0) {
+  const t = new Date();
+  const y = t.getFullYear(), m = t.getMonth();
+  const demo = { 1:'D', 2:'D', 3:'V', 4:'V', 5:'D', 6:'D', 7:'V', 8:'V', 9:'D', 10:'D', 11:'V', 12:'V', 13:'D', 14:'D', 15:'V', 16:'V', 17:'D', 18:'D', 19:'V', 20:'V' };
+  Object.keys(demo).forEach(d => { st.s[fk(y, m, Number(d))] = demo[d]; });
+  sv();
+}
 updProUI();
 updTh();
 window.addEventListener('load', updProUI);
