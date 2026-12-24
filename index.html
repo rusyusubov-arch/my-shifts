@@ -56,12 +56,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pro-badge{font-size:10px;font-weight:800;color:var(--inc);border:1px solid var(--inc);border-radius:8px;padding:2px 6px;display:none;margin-left:6px;vertical-align:middle}
 .pro-badge.on{display:inline-block}
 
-.month{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.month{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .month button.nav-arrow{width:42px;height:42px;border:0;background:var(--card);border-radius:16px;font-size:20px;font-weight:600;box-shadow:var(--shadow);flex-shrink:0}
 .month-name{position:absolute;left:50%;transform:translateX(-50%);border:0;padding:11px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px;text-transform:capitalize;white-space:nowrap;background:transparent;box-shadow:none}
 .month-actions{display:flex;gap:6px;flex-shrink:0}
 .month button.theme-btn{width:42px;height:42px;border:0;background:var(--card);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex-shrink:0}
 .theme-btn svg{width:20px;height:20px;stroke:var(--text)}
+
+.gswitch{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.gswitch button{border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:12px;padding:7px 14px;font-size:12px;font-weight:700}
+.gswitch button.on{background:var(--accent);color:#fff;border-color:transparent}
+.gswitch button:disabled{opacity:.45}
 
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .card{padding:14px;min-height:92px}
@@ -71,6 +76,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-size:22px;font-weight:750;line-height:1.15}
 .caption{font-size:12px;color:var(--muted);margin-top:3px}
 .salary{color:var(--inc)}.overtime{color:var(--ot)}
+.paycard{cursor:pointer}
+.paycard.active{border-color:var(--accent);box-shadow:0 0 0 2px #3985ff33}
 
 .calendar{padding:12px;margin-bottom:14px}
 .wk,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
@@ -148,7 +155,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
 .link-hint{font-size:11px;color:var(--accent);font-weight:600;cursor:pointer;margin-top:4px;display:inline-block}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bt.s{background:var(--cell);color:var(--text);border:1px solid var(--border)}
-.bt.d{background:var(--del-bg);color:var(--del-txt);margin-top:8px}
+.bt.d{background:var(--del-bg);color:var(--del-txt);margin-top:8px;width:100%;display:flex;align-items:center;justify-content:center;text-align:center}
 
 .pro-title{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 6px}
 .pro-title b{font-size:20px}
@@ -175,6 +182,11 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   </div>
 </div>
 
+<div class="gswitch">
+  <button id="g1Btn" class="on">График 1</button>
+  <button id="g2Btn">График 2 🔒</button>
+</div>
+
 <div class="v-hint" id="vHint">Нажмите на первый день отпуска</div>
 
 <div class="stats">
@@ -186,13 +198,24 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
     <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
     <div><div class="num" id="sT">0</div><div class="caption">Всего</div></div>
   </div>
-  <div class="card stat" id="payBox" style="cursor:pointer">
+  <div class="card stat paycard" id="payBox">
     <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
     <div><div class="num salary" id="sTotalPay">0 ₽</div><div class="caption" id="sPaySub">Итого за месяц</div></div>
   </div>
   <div class="card stat">
     <div class="ico-box"><svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
     <div><div class="num overtime" id="sExtra">0 ч · 0 ₽</div><div class="caption">Переработки</div></div>
+  </div>
+</div>
+
+<div id="twoPay" class="stats" style="display:none;margin-top:-6px">
+  <div class="card paycard" id="pay1Card">
+    <div class="caption">График 1</div>
+    <div class="num salary" id="pay1Num">0 ₽</div>
+  </div>
+  <div class="card paycard" id="pay2Card">
+    <div class="caption">График 2</div>
+    <div class="num salary" id="pay2Num">0 ₽</div>
   </div>
 </div>
 
@@ -218,23 +241,12 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div class="ot-pro-hint" id="otProHint">💼 Ведёте две работы? Раздельный график → PRO</div>
   <div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="4">+4ч</button><button class="ot-btn" data-ot="8">+8ч</button><button class="ot-btn" data-ot="12">+12ч</button><button class="ot-btn" data-ot="24">+24ч</button><button class="ot-btn del" data-ot="0">Убрать</button></div>
   <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить</div></div>
-  <button class="bt s" id="secToggle" style="margin-bottom:8px;display:none">💼 Второй график ▾</button>
-  <div id="secSub" style="display:none;margin-bottom:8px">
-    <div class="op" style="margin:0">
-      <div class="cD" data-s2="D">☀️ День</div>
-      <div class="cN" data-s2="N">🌙 Ночь</div>
-      <div class="cS" data-s2="S">🔥 Сутки</div>
-      <div class="cV" data-s2="V">🏠 Вых</div>
-      <div class="cU" data-s2="U">🌴 Отп</div>
-      <div data-s2="">Очистить</div>
-    </div>
-  </div>
   <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
   <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt main" id="sn">Сохранить</button></div>
 </div></div>
 
 <div class="bg" id="m2"><div class="md">
-  <h3>График и зарплата</h3>
+  <h3 id="m2Title">График и зарплата</h3>
   <div class="presets">
     <button class="preset" onclick="setPreset(['D','D','V','V'])">2/2</button>
     <button class="preset" onclick="setPreset(['D','N','O','V'])">Д/Н/2В</button>
@@ -282,7 +294,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
     <div class="pro-card" data-pro="notes"><div class="pi">📝</div><h4>Заметки без лимита</h4><p>К каждой смене, без ограничений</p></div>
     <div class="pro-card" data-pro="money"><div class="pi">💰</div><h4>Точный расчёт</h4><p>НДФЛ, перерыв, ночные, праздничные</p></div>
     <div class="pro-card" data-pro="vac"><div class="pi">🌴</div><h4>Отпускные</h4><p>Оценка отпускных в итоге</p></div>
-    <div class="pro-card" data-pro="second"><div class="pi">💼</div><h4>Второй график</h4><p>Основная и переработка раздельно</p></div>
+    <div class="pro-card" data-pro="second"><div class="pi">💼</div><h4>Второй график</h4><p>Отдельный календарь, свои ставки</p></div>
     <div class="pro-card" data-pro="couple"><div class="pi">💑</div><h4>Партнёрский режим</h4><p>Общие выходные, синхронизация</p></div>
     <div class="pro-card" data-pro="csv"><div class="pi">📤</div><h4>Экспорт CSV</h4><p>Отчёт для бухгалтерии</p></div>
     <div class="pro-card" data-pro="noads"><div class="pi">🚫</div><h4>Без рекламы</h4><p>Ничего не отвлекает</p></div>
@@ -342,17 +354,28 @@ function tgAlert(msg) {
 }
 
 const M = {D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
-const defaultState = {s:{},n:{},o:{},s2:{},pro:false,proPlan:null,proUntil:0,partnerCode:'',partnerS:{},pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false,brk:0,night:0,holiday:false}};
+const defaultPay = {mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false,brk:0,night:0,holiday:false};
+const defaultState = {s:{},n:{},o:{},s2:{},n2:{},o2:{},pro:false,proPlan:null,proUntil:0,partnerCode:'',partnerS:{},pay:{...defaultPay},pay2:{...defaultPay}};
 let st = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('sm_mass_v1') || '{}'));
-if (!st.pay) st.pay = {...defaultState.pay};
+if (!st.pay) st.pay = {...defaultPay};
+if (!st.pay2) st.pay2 = {...defaultPay};
 if (!st.s2) st.s2 = {};
+if (!st.n2) st.n2 = {};
+if (!st.o2) st.o2 = {};
 if (!st.partnerS) st.partnerS = {};
 
 let dk = localStorage.getItem('sm_th') ? localStorage.getItem('sm_th') === '1' : true;
+let cur = Number(localStorage.getItem('sm_cur') || '1');
+if (cur !== 2) cur = 1;
 let cd = new Date(), sk = '', pt = ['D','D','V','V'], vacMode = false, vacStart = null, tx = 0, ty = 0, swiping = false, animLock = false;
 const fk = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const sv = () => localStorage.setItem('sm_mass_v1', JSON.stringify(st));
 const cm = i => { haptic('light'); document.getElementById(i).classList.remove('on'); };
+
+const D = () => cur === 2 ? st.s2 : st.s;
+const N = () => cur === 2 ? st.n2 : st.n;
+const O = () => cur === 2 ? st.o2 : st.o;
+const P = () => cur === 2 ? st.pay2 : st.pay;
 
 function isProActive() {
   if (st.proPlan === 'month') return st.proUntil > Date.now();
@@ -364,7 +387,7 @@ function syncCloudPro(save) {
   if (!w || !w.CloudStorage) return;
   if (save) {
     w.CloudStorage.setItem('is_pro', isProActive() ? '1' : '0');
-    if (isProActive()) w.CloudStorage.setItem('data', JSON.stringify({s:st.s,n:st.n,o:st.o,s2:st.s2,pay:st.pay}));
+    if (isProActive()) w.CloudStorage.setItem('data', JSON.stringify({s:st.s,n:st.n,o:st.o,s2:st.s2,n2:st.n2,o2:st.o2,pay:st.pay,pay2:st.pay2}));
   } else {
     w.CloudStorage.getItem('is_pro', (err, val) => {
       if (!err && val === '1' && !isProActive()) { st.pro = true; sv(); updProUI(); }
@@ -375,7 +398,9 @@ function syncCloudPro(save) {
           try {
             const d = JSON.parse(val);
             if (d && d.s) {
-              st.s = d.s || {}; st.n = d.n || {}; st.o = d.o || {}; st.s2 = d.s2 || {}; st.pay = d.pay || st.pay;
+              st.s = d.s || {}; st.n = d.n || {}; st.o = d.o || {};
+              st.s2 = d.s2 || {}; st.n2 = d.n2 || {}; st.o2 = d.o2 || {};
+              st.pay = d.pay || st.pay; st.pay2 = d.pay2 || st.pay2;
               sv(); updProUI(); updTh();
             }
           } catch (e) {}
@@ -395,7 +420,10 @@ function updProUI() {
   taxProTag.style.display = active ? 'none' : 'inline';
   rTax.disabled = !active;
   if (!active) rTax.checked = false;
-  secToggle.style.display = active ? 'flex' : 'none';
+  g2Btn.disabled = !active;
+  g2Btn.textContent = active ? 'График 2' : 'График 2 🔒';
+  twoPay.style.display = active ? 'grid' : 'none';
+  if (!active && cur === 2) { cur = 1; localStorage.setItem('sm_cur', '1'); }
 }
 
 let proFocus = null;
@@ -502,18 +530,18 @@ function setVacMode(on) {
 
 function applyVacRange(k1, k2) {
   const [y1, m1, d1] = k1.split('-').map(Number), [y2, m2, d2] = k2.split('-').map(Number);
-  let cur = new Date(y1, m1 - 1, d1), end = new Date(y2, m2 - 1, d2);
-  if (cur > end) { const tmp = cur; cur = end; end = tmp; }
-  const keys = []; let hasBusy = false; const check = new Date(cur);
+  let curD = new Date(y1, m1 - 1, d1), end = new Date(y2, m2 - 1, d2);
+  if (curD > end) { const tmp = curD; curD = end; end = tmp; }
+  const keys = []; let hasBusy = false; const check = new Date(curD);
   while (check <= end) {
     const k = fk(check.getFullYear(), check.getMonth(), check.getDate());
     keys.push(k);
-    const tp = st.s[k];
-    if ((tp && tp !== 'V' && tp !== 'U') || Number(st.o[k] || 0) > 0) hasBusy = true;
+    const tp = D()[k];
+    if ((tp && tp !== 'V' && tp !== 'U') || Number(O()[k] || 0) > 0) hasBusy = true;
     check.setDate(check.getDate() + 1);
   }
   const apply = () => {
-    keys.forEach(k => { st.s[k] = 'U'; delete st.o[k]; });
+    keys.forEach(k => { D()[k] = 'U'; delete O()[k]; });
     sv(); haptic('ok'); setVacMode(false);
   };
   if (hasBusy) {
@@ -532,62 +560,16 @@ function isMonthAvailable(y, m) {
   return (y === curY && m === curM) || (y === prevY && m === prevM);
 }
 
-function rn() {
-  const y = cd.getFullYear(), m = cd.getMonth();
-  const mn = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  mt.textContent = `${mn[m]} ${y}`;
-  gr.innerHTML = '';
-  const available = isMonthAvailable(y, m);
-  const fd = new Date(y, m, 1).getDay(), so = fd === 0 ? 6 : fd - 1, dm = new Date(y, m + 1, 0).getDate();
-  const t = new Date(), tk = fk(t.getFullYear(), t.getMonth(), t.getDate());
-  tdHint.style.display = (y !== t.getFullYear() || m !== t.getMonth()) ? 'inline' : 'none';
+function calcPayFor(gridNum, y, m) {
+  const sObj = gridNum === 2 ? st.s2 : st.s;
+  const oObj = gridNum === 2 ? st.o2 : st.o;
+  const p = gridNum === 2 ? st.pay2 : st.pay;
+  const dm = new Date(y, m + 1, 0).getDate();
   let d1 = 0, d2 = 0, d3 = 0, oh = 0, vacCount = 0;
-  let emptyCells = '';
-  for (let i = 0; i < so; i++) emptyCells += '<div class="cl e"></div>';
-  gr.innerHTML = emptyCells;
   for (let d = 1; d <= dm; d++) {
-    const k = fk(y, m, d), no = st.n[k], ov = Number(st.o[k] || 0), tp = st.s[k], tp2 = st.s2[k];
+    const k = fk(y, m, d), tp = sObj[k], ov = Number(oObj[k] || 0);
     if (tp === 'D') d1++; if (tp === 'N') d2++; if (tp === 'S') d3++; oh += ov; if (tp === 'U') vacCount++;
-    const c = document.createElement('div');
-    let cls = 'cl' + (k === tk ? ' td' : '') + (vacMode && vacStart === k ? ' sel' : '');
-    if (ov > 0 && !tp) cls += ' tint-OT'; else if (tp && M[tp]) cls += ` tint-${tp}`;
-    if (!available) cls += ' locked';
-    c.className = cls;
-    let inner = `<b>${d}</b>`;
-    if (tp && M[tp]) {
-      inner += `<span class="cl-ico">${M[tp][2]}</span>`;
-      inner += ov > 0 ? `<span class="ot-tg">${M[tp][0]} +${ov}ч</span>` : `<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
-    } else if (ov > 0) {
-      inner += `<span class="cl-ico">💰</span><span class="ot-tg">+${ov} ч</span>`;
-    }
-    if (tp2) inner += `<span class="tg" style="background:rgba(245,158,11,.25);color:var(--ot);margin-top:2px">${M[tp2][2]} ${M[tp2][0]}</span>`;
-    if (no) inner += `<i class="dt"></i>`;
-    c.innerHTML = inner;
-    c.onclick = () => {
-      haptic('light');
-      if (!available) { tgAlert('Этот месяц доступен в PRO. Откройте все месяцы →'); openPro('months'); return; }
-      if (vacMode) {
-        if (!vacStart) { vacStart = k; vHint.textContent = `Начало: ${d} ${mn[m]}. Нажмите последний день`; rn(); }
-        else applyVacRange(vacStart, k);
-        return;
-      }
-      sk = k; dT.textContent = `${d} ${mn[m]}`; nt.value = st.n[k] || '';
-      const hasOt = Boolean(st.o[k]);
-      otSub.classList.toggle('on', hasOt);
-      otProHint.classList.toggle('on', !isProActive());
-      secToggle.style.display = isProActive() ? 'flex' : 'none';
-      secSub.style.display = 'none';
-      m1.classList.add('on');
-    };
-    gr.appendChild(c);
   }
-
-  const sDEl = document.getElementById('sD');
-  const sTEl = document.getElementById('sT');
-  if (sDEl) sDEl.textContent = d1;
-  if (sTEl) sTEl.textContent = d1 + d2 + d3;
-
-  const p = st.pay;
   let basePay = p.mode === 'hour'
     ? ((d1 + d2) * Number(p.hLen || 12) + d3 * Number(p.sLen || 24)) * Number(p.rH || 0)
     : d1 * Number(p.rD || 0) + d2 * Number(p.rN || 0) + d3 * Number(p.rS || 0);
@@ -602,12 +584,77 @@ function rn() {
   if (isProActive() && vacCount > 0 && (d1 + d2 + d3) > 0) {
     net += Math.round(vacCount * (basePay / (d1 + d2 + d3 || 1)));
   }
-  let toPay = Math.max(0, net - Number(p.adv || 0));
-  sTotalPay.textContent = `${toPay.toLocaleString('ru-RU')} ₽`;
+  const toPay = Math.max(0, net - Number(p.adv || 0));
+  return { d1, d2, d3, oh, extraPay, toPay, net };
+}
+
+function rn() {
+  const y = cd.getFullYear(), m = cd.getMonth();
+  const mn = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  mt.textContent = `${mn[m]} ${y}`;
+  gr.innerHTML = '';
+  const available = isMonthAvailable(y, m);
+  const fd = new Date(y, m, 1).getDay(), so = fd === 0 ? 6 : fd - 1, dm = new Date(y, m + 1, 0).getDate();
+  const t = new Date(), tk = fk(t.getFullYear(), t.getMonth(), t.getDate());
+  tdHint.style.display = (y !== t.getFullYear() || m !== t.getMonth()) ? 'inline' : 'none';
+
+  const sObj = D(), nObj = N(), oObj = O();
+  let d1 = 0, d2 = 0, d3 = 0, oh = 0, vacCount = 0;
+  let emptyCells = '';
+  for (let i = 0; i < so; i++) emptyCells += '<div class="cl e"></div>';
+  gr.innerHTML = emptyCells;
+  for (let d = 1; d <= dm; d++) {
+    const k = fk(y, m, d), no = nObj[k], ov = Number(oObj[k] || 0), tp = sObj[k];
+    if (tp === 'D') d1++; if (tp === 'N') d2++; if (tp === 'S') d3++; oh += ov; if (tp === 'U') vacCount++;
+    const c = document.createElement('div');
+    let cls = 'cl' + (k === tk ? ' td' : '') + (vacMode && vacStart === k ? ' sel' : '');
+    if (ov > 0 && !tp) cls += ' tint-OT'; else if (tp && M[tp]) cls += ` tint-${tp}`;
+    if (!available) cls += ' locked';
+    c.className = cls;
+    let inner = `<b>${d}</b>`;
+    if (tp && M[tp]) {
+      inner += `<span class="cl-ico">${M[tp][2]}</span>`;
+      inner += ov > 0 ? `<span class="ot-tg">${M[tp][0]} +${ov}ч</span>` : `<span class="tg ${M[tp][1]}">${M[tp][0]}</span>`;
+    } else if (ov > 0) {
+      inner += `<span class="cl-ico">💰</span><span class="ot-tg">+${ov} ч</span>`;
+    }
+    if (no) inner += `<i class="dt"></i>`;
+    c.innerHTML = inner;
+    c.onclick = () => {
+      haptic('light');
+      if (!available) { tgAlert('Этот месяц доступен в PRO. Откройте все месяцы →'); openPro('months'); return; }
+      if (vacMode) {
+        if (!vacStart) { vacStart = k; vHint.textContent = `Начало: ${d} ${mn[m]}. Нажмите последний день`; rn(); }
+        else applyVacRange(vacStart, k);
+        return;
+      }
+      sk = k; dT.textContent = `${d} ${mn[m]}`; nt.value = nObj[k] || '';
+      const hasOt = Boolean(oObj[k]);
+      otSub.classList.toggle('on', hasOt);
+      otProHint.classList.toggle('on', !isProActive());
+      m1.classList.add('on');
+    };
+    gr.appendChild(c);
+  }
+
+  sD.textContent = d1;
+  sT.textContent = d1 + d2 + d3;
+
+  const calc = calcPayFor(cur, y, m);
+  sTotalPay.textContent = `${calc.toPay.toLocaleString('ru-RU')} ₽`;
+  const p = P();
   sPaySub.textContent = Number(p.adv || 0) > 0
-    ? `Остаток (всего ${net.toLocaleString('ru-RU')} ₽)`
-    : (p.tax && isProActive() ? 'На руки (после 13%)' : 'Итого за месяц');
-  sExtra.textContent = `${oh} ч · ${extraPay.toLocaleString('ru-RU')} ₽`;
+    ? `Остаток (всего ${calc.net.toLocaleString('ru-RU')} ₽)`
+    : (p.tax && isProActive() ? 'На руки (после 13%)' : (cur === 2 ? 'График 2' : 'Итого за месяц'));
+  sExtra.textContent = `${calc.oh} ч · ${calc.extraPay.toLocaleString('ru-RU')} ₽`;
+
+  if (isProActive()) {
+    const c1 = calcPayFor(1, y, m), c2 = calcPayFor(2, y, m);
+    pay1Num.textContent = `${c1.toPay.toLocaleString('ru-RU')} ₽`;
+    pay2Num.textContent = `${c2.toPay.toLocaleString('ru-RU')} ₽`;
+    pay1Card.classList.toggle('active', cur === 1);
+    pay2Card.classList.toggle('active', cur === 2);
+  }
 
   const exp = document.getElementById('proExpHint');
   if (isProActive() && st.proPlan === 'month') {
@@ -624,7 +671,7 @@ function rn() {
     let has = false;
     for (let d = 1; d <= ndm; d++) {
       const k = fk(ny, nm, d);
-      if (st.s[k]) { has = true; break; }
+      if (D()[k]) { has = true; break; }
     }
     mh.classList.toggle('hide', has);
   } else mh.classList.add('hide');
@@ -651,17 +698,17 @@ function countCommonWeekends(y, m) {
 function exportCSV() {
   if (!isProActive()) { tgAlert('Экспорт CSV — в PRO'); openPro('csv'); return; }
   const y = cd.getFullYear(), m = cd.getMonth(), dm = new Date(y, m + 1, 0).getDate();
-  const p = st.pay;
+  const p = P(), sObj = D(), oObj = O(), nObj = N();
   let rows = ['Дата;Тип;Переработка (ч);Заметка;Ставка;Сумма'];
   let total = 0;
   for (let d = 1; d <= dm; d++) {
-    const k = fk(y, m, d), tp = st.s[k], ov = Number(st.o[k] || 0), note = st.n[k] || '';
+    const k = fk(y, m, d), tp = sObj[k], ov = Number(oObj[k] || 0), note = nObj[k] || '';
     if (!tp && !ov) continue;
-    let rate = 0, sum = 0;
+    let rate = 0;
     if (tp === 'D') rate = Number(p.rD || 0);
     if (tp === 'N') rate = Number(p.rN || 0);
     if (tp === 'S') rate = Number(p.rS || 0);
-    sum = rate + ov * Number(p.rO || 0);
+    const sum = rate + ov * Number(p.rO || 0);
     total += sum;
     const tpName = tp && M[tp] ? M[tp][0] : '';
     rows.push(`${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y};${tpName};${ov};${note.replace(/;/g, ',')};${rate};${sum}`);
@@ -672,7 +719,7 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `grafik_${y}-${String(m+1).padStart(2,'0')}.csv`;
+  a.download = `grafik_${cur}_${y}-${String(m+1).padStart(2,'0')}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -704,9 +751,10 @@ function slideMonth(dir) {
 shareBtn.onclick = () => {
   haptic('medium');
   const y = cd.getFullYear(), m = cd.getMonth(), mn = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'], dm = new Date(y, m + 1, 0).getDate();
+  const sObj = D(), oObj = O();
   let lines = [`📅 Мой график на ${mn[m]} ${y}:`];
   for (let d = 1; d <= dm; d++) {
-    const k = fk(y, m, d), tp = st.s[k], ov = Number(st.o[k] || 0);
+    const k = fk(y, m, d), tp = sObj[k], ov = Number(oObj[k] || 0);
     if ((tp && tp !== 'V') || ov > 0) {
       lines.push(`${String(d).padStart(2, '0')}.${String(m + 1).padStart(2, '0')} — ${tp && M[tp] ? M[tp][2] + ' ' + M[tp][0] : ''}${ov > 0 ? ' (+' + ov + 'ч переработка)' : ''}`);
     }
@@ -738,44 +786,36 @@ document.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => {
   if (h > 0) {
     if (!isProActive()) {
       const mKey = `${cd.getFullYear()}-${String(cd.getMonth() + 1).padStart(2, '0')}`;
-      const cnt = Object.keys(st.o).filter(k => k.startsWith(mKey) && Number(st.o[k]) > 0).length;
-      if (cnt >= 2 && !st.o[sk]) {
+      const oObj = O();
+      const cnt = Object.keys(oObj).filter(k => k.startsWith(mKey) && Number(oObj[k]) > 0).length;
+      if (cnt >= 2 && !oObj[sk]) {
         tgAlert('Переработка: бесплатно до 2 в месяц. В PRO — без ограничений.');
         cm('m1'); openPro('ot'); return;
       }
     }
-    st.o[sk] = h;
-  } else delete st.o[sk];
+    O()[sk] = h;
+  } else delete O()[sk];
   sv(); rn(); cm('m1');
 });
 
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   haptic('medium');
   const t = b.dataset.t;
-  if (t) st.s[sk] = t; else { delete st.s[sk]; delete st.o[sk]; }
+  if (t) D()[sk] = t; else { delete D()[sk]; delete O()[sk]; }
   sv(); rn(); cm('m1');
 });
-
-document.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => {
-  haptic('medium');
-  const t = b.dataset.s2;
-  if (!isProActive()) { tgAlert('Второй график — в PRO'); openPro('second'); return; }
-  if (t) st.s2[sk] = t; else delete st.s2[sk];
-  sv(); rn();
-});
-
-secToggle.onclick = () => { haptic('light'); secSub.style.display = secSub.style.display === 'none' ? 'block' : 'none'; };
 
 sn.onclick = () => {
   haptic('ok');
   const v = nt.value.trim();
+  const nObj = N();
   if (v) {
-    if (!isProActive() && st.n[sk]) {
+    if (!isProActive() && nObj[sk]) {
       tgAlert('Заметки: бесплатно 1 в день. В PRO — без ограничений.');
       cm('m1'); openPro('notes'); return;
     }
-    st.n[sk] = v;
-  } else delete st.n[sk];
+    nObj[sk] = v;
+  } else delete nObj[sk];
   sv(); rn(); cm('m1');
 };
 
@@ -811,7 +851,8 @@ function setPreset(arr) { haptic('medium'); pt = [...arr]; rc(); }
 
 function openSetup() {
   haptic('medium');
-  const p = st.pay;
+  const p = P();
+  m2Title.textContent = cur === 2 ? 'График 2 — зарплата' : 'График и зарплата';
   payMode.value = p.mode || 'shift';
   rD.value = p.rD ?? 3000; rN.value = p.rN ?? 3500; rS.value = p.rS ?? 5500;
   rO.value = p.rO ?? 350; rOH.value = p.rO ?? 350;
@@ -829,7 +870,7 @@ function openSetup() {
 ac.onclick = () => {
   haptic('ok');
   const isHour = payMode.value === 'hour';
-  st.pay = {
+  const newPay = {
     mode: payMode.value,
     rD: Number(rD.value) || 0,
     rN: Number(rN.value) || 0,
@@ -845,13 +886,15 @@ ac.onclick = () => {
     night: Number(document.getElementById('rNight').value) || 0,
     holiday: document.getElementById('rHoliday').checked
   };
+  if (cur === 2) st.pay2 = newPay; else st.pay = newPay;
   if (pt.length && sd.value) {
     const [y, m, d] = sd.value.split('-').map(Number);
-    const cur = new Date(y, m - 1, d), days = Number(dc.value) || 365;
+    const curD = new Date(y, m - 1, d), days = Number(dc.value) || 365;
+    const sObj = D();
     for (let i = 0; i < days; i++) {
-      const k = fk(cur.getFullYear(), cur.getMonth(), cur.getDate());
-      st.s[k] = pt[i % pt.length];
-      cur.setDate(cur.getDate() + 1);
+      const k = fk(curD.getFullYear(), curD.getMonth(), curD.getDate());
+      sObj[k] = pt[i % pt.length];
+      curD.setDate(curD.getDate() + 1);
     }
   }
   sv(); rn(); cm('m2');
@@ -859,8 +902,13 @@ ac.onclick = () => {
 
 rs.onclick = () => {
   haptic('err');
-  tgConfirm('Удалить все смены, переработки и заметки?', ok => {
-    if (ok) { st.s = {}; st.n = {}; st.o = {}; sv(); rn(); cm('m2'); }
+  const label = cur === 2 ? 'график 2' : 'график 1';
+  tgConfirm(`Удалить все смены, переработки и заметки (${label})?`, ok => {
+    if (ok) {
+      if (cur === 2) { st.s2 = {}; st.n2 = {}; st.o2 = {}; }
+      else { st.s = {}; st.n = {}; st.o = {}; }
+      sv(); rn(); cm('m2');
+    }
   });
 };
 
@@ -917,7 +965,25 @@ applyPartnerBtn.onclick = () => {
   tgAlert('Код партнёра сохранён. Общих выходных: ' + Math.max(0, countCommonWeekends(cd.getFullYear(), cd.getMonth())));
 };
 
-if (Object.keys(st.s).length === 0) {
+function setGrid(n) {
+  if (n === 2 && !isProActive()) {
+    tgAlert('Второй график — в PRO');
+    openPro('second');
+    return;
+  }
+  cur = n;
+  localStorage.setItem('sm_cur', String(cur));
+  g1Btn.classList.toggle('on', cur === 1);
+  g2Btn.classList.toggle('on', cur === 2);
+  payBox.classList.toggle('active', false);
+  rn();
+}
+g1Btn.onclick = () => setGrid(1);
+g2Btn.onclick = () => setGrid(2);
+pay1Card.onclick = () => setGrid(1);
+pay2Card.onclick = () => setGrid(2);
+
+if (Object.keys(st.s).length === 0 && Object.keys(st.s2).length === 0) {
   const t = new Date();
   const y = t.getFullYear(), m = t.getMonth();
   const demo = { 1:'D', 2:'D', 3:'V', 4:'V', 5:'D', 6:'D', 7:'V', 8:'V', 9:'D', 10:'D', 11:'V', 12:'V', 13:'D', 14:'D', 15:'V', 16:'V', 17:'D', 18:'D', 19:'V', 20:'V' };
@@ -926,6 +992,8 @@ if (Object.keys(st.s).length === 0) {
 }
 
 updProUI();
+g1Btn.classList.toggle('on', cur === 1);
+g2Btn.classList.toggle('on', cur === 2);
 updTh();
 window.addEventListener('load', updProUI);
 startAds();
