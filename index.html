@@ -204,6 +204,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
 <div class="hint-card hide" id="proExpHint"><span>⏳ <b>PRO истекает через <span id="proExpDays">3</span> дн.</b> Продлить за 99 ⭐ →</span><span class="arrow">›</span></div>
 <div class="hint-card hide" id="monthHint"><span>📅 <b>Заполните график на следующий месяц</b> →</span><span class="arrow">›</span></div>
 <div class="hint-card" id="cloudHint"><span>🔒 График только на этом телефоне. <b>Сохранить в облако →</b></span><span class="arrow">›</span></div>
+<div class="hint-card" id="adInfo"><span>🎬 Реклама показывается автоматически. <b>PRO — без рекламы →</b></span><span class="arrow">›</span></div>
 
 <div class="bar">
   <button class="bt" id="vacBtn">Отпуск</button>
@@ -276,7 +277,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
 const ADSGRAM_BLOCK_ID = 'int-67617';
 const STARS_API_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
-const AD_INTERVAL_MS = 3 * 60 * 1000;
+const AD_INTERVAL_MS = 10 * 60 * 1000;
 
 let tg = null;
 function initTg() {
@@ -350,6 +351,7 @@ function syncCloudPro(save) {
 function updProUI() {
   const active = isProActive();
   cloudHint.classList.toggle('hide', active);
+  adInfo.classList.toggle('hide', active);
   proPayFields.style.display = active ? 'block' : 'none';
   taxProTag.style.display = active ? 'none' : 'inline';
   rTax.disabled = !active;
@@ -784,10 +786,12 @@ document.getElementById('monthHint').onclick = () => {
   rn();
 };
 cloudHint.onclick = () => openPro('cloud');
+adInfo.onclick = () => openPro('noads');
 document.querySelectorAll('.pro-card').forEach(c => {
   c.onclick = () => selectProCard(c.dataset.pro);
 });
 otProHint.onclick = () => { cm('m1'); openPro('second'); };
+
 if (Object.keys(st.s).length === 0) {
   const t = new Date();
   const y = t.getFullYear(), m = t.getMonth();
@@ -795,6 +799,7 @@ if (Object.keys(st.s).length === 0) {
   Object.keys(demo).forEach(d => { st.s[fk(y, m, Number(d))] = demo[d]; });
   sv();
 }
+
 updProUI();
 updTh();
 window.addEventListener('load', updProUI);
