@@ -810,9 +810,13 @@ sn.onclick = () => {
   const v = nt.value.trim();
   const nObj = N();
   if (v) {
-    if (!isProActive() && nObj[sk]) {
-      tgAlert('Заметки: бесплатно 1 в день. В PRO — без ограничений.');
-      cm('m1'); openPro('notes'); return;
+    if (!isProActive()) {
+      const mKey = `${cd.getFullYear()}-${String(cd.getMonth() + 1).padStart(2, '0')}`;
+      const cnt = Object.keys(nObj).filter(k => k.startsWith(mKey) && (nObj[k] || '').trim()).length;
+      if (cnt >= 1 && !nObj[sk]) {
+        tgAlert('Заметки: бесплатно 1 в месяц. В PRO — без ограничений.');
+        cm('m1'); openPro('notes'); return;
+      }
     }
     nObj[sk] = v;
   } else delete nObj[sk];
@@ -975,7 +979,6 @@ function setGrid(n) {
   localStorage.setItem('sm_cur', String(cur));
   g1Btn.classList.toggle('on', cur === 1);
   g2Btn.classList.toggle('on', cur === 2);
-  payBox.classList.toggle('active', false);
   rn();
 }
 g1Btn.onclick = () => setGrid(1);
