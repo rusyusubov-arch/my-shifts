@@ -350,7 +350,6 @@ function syncCloudPro(save) {
 function updProUI() {
   const active = isProActive();
   cloudHint.classList.toggle('hide', active);
-  proBadge?.classList.toggle('on', active);
   proPayFields.style.display = active ? 'block' : 'none';
   taxProTag.style.display = active ? 'none' : 'inline';
   rTax.disabled = !active;
