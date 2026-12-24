@@ -655,7 +655,6 @@ vacBtn.onclick = () => setVacMode(!vacMode);
 otToggle.onclick = () => { haptic('light'); otSub.classList.toggle('on'); };
 payBox.onclick = () => openSetup();
 oc.onclick = () => openSetup();
-ratesLink?.addEventListener('click', e => { e.stopPropagation(); openSetup(); });
 
 document.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => {
   haptic('medium');
