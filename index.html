@@ -49,22 +49,17 @@ body{
   min-height:100vh;transition:background .25s,color .25s;
 }
 button{font:inherit;color:inherit;cursor:pointer}
-.header,.month-name,.card,.calendar,.hint-card,.bar,.nav button,.md{
+.month-name,.card,.calendar,.hint-card,.bar,.md{
   background:var(--card);border:1px solid var(--border);
   border-radius:24px;box-shadow:var(--shadow);
 }
-.header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.brand{font-size:16px;font-weight:700;line-height:1.25}
-.sub{font-size:12px;color:var(--muted);margin-top:4px}
-.logo-box{width:40px;height:40px;border-radius:13px;background:var(--cell);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.logo-box svg{width:24px;height:24px;stroke:var(--accent)}
 .pro-badge{font-size:10px;font-weight:800;color:var(--inc);border:1px solid var(--inc);border-radius:8px;padding:2px 6px;display:none;margin-left:6px;vertical-align:middle}
 .pro-badge.on{display:inline-block}
 
-.month{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+.month{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .month button.nav-arrow{width:42px;height:42px;border:0;background:var(--card);border-radius:16px;font-size:20px;font-weight:600;box-shadow:var(--shadow);flex-shrink:0}
-.month-name{border:0;padding:11px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:6px;text-transform:capitalize}
-.month-actions{display:flex;gap:6px}
+.month-name{flex:1;border:0;padding:11px 16px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.month-actions{display:flex;gap:6px;flex-shrink:0}
 .month button.theme-btn{width:42px;height:42px;border:0;background:var(--card);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex-shrink:0}
 .theme-btn svg{width:20px;height:20px;stroke:var(--text)}
 
@@ -76,11 +71,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num{font-size:22px;font-weight:750;line-height:1.15}
 .caption{font-size:12px;color:var(--muted);margin-top:3px}
 .salary{color:var(--inc)}.overtime{color:var(--ot)}
-.pay-sub{font-size:11px;color:var(--accent);margin-top:4px;font-weight:600}
-.st.auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;text-align:center}
-.st.auto div{background:var(--cell);border:1px solid var(--border);padding:7px 4px;border-radius:14px}
-.st.auto b{display:block;font-size:15px;font-weight:700}
-.st.auto span{font-size:11px;color:var(--muted);font-weight:600}
 
 .calendar{padding:12px;margin-bottom:14px}
 .wk,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
@@ -102,6 +92,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ot-tg{font-size:9px;font-weight:700;padding:3px 2px;border-radius:20px;width:92%;line-height:1.1;background:var(--ot);color:#2a1a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cD{background:#e5b83d;color:#513900}.cN{background:#818cf8;color:#1e1b4b}.cS{background:#f87171;color:#450a0a}
 .cO{background:#fb923c;color:#431407}.cV{background:#4ade80;color:#052e16}.cU{background:#c084fc;color:#3b0764}.cOT{background:var(--ot);color:#2a1a00}
+body.dark .md .cD,body.dark .md .cN,body.dark .md .cS,body.dark .md .cO,body.dark .md .cV,body.dark .md .cU,body.dark .md .cOT{
+  background:rgba(255,255,255,.07);border:1px solid var(--border);
+}
+body.dark .md .cD{color:#fde68a}
+body.dark .md .cN{color:#c7d2fe}
+body.dark .md .cS{color:#fecaca}
+body.dark .md .cO{color:#fed7aa}
+body.dark .md .cV{color:#bbf7d0}
+body.dark .md .cU{color:#e9d5ff}
+body.dark .md .cOT{color:#fde68a}
 .dt{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 
 .hint-card{padding:13px 15px;font-size:13px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
@@ -113,7 +113,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .bar{position:fixed;bottom:10px;left:10px;right:10px;padding:8px;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;z-index:5;background:var(--card)}
 .bt{border:0;padding:13px 6px;border-radius:18px;font-size:12px;font-weight:600;background:var(--cell);color:var(--text);display:flex;align-items:center;justify-content:center;gap:6px}
-.bt svg{width:18px;height:18px;stroke:currentColor;fill:none;flex-shrink:0}
 .bt.main{background:var(--accent);color:#fff;box-shadow:0 4px 16px #1677ff55}
 .bt.act{background:#7e22ce;color:#fff}
 
@@ -166,18 +165,6 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
 </style>
 </head>
 <body class="dark">
-<div class="header">
-  <div style="display:flex;align-items:center;gap:12px">
-    <div class="logo-box">
-      <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="11" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
-    </div>
-    <div>
-      <div class="brand">Мой График · Смены и Зарплата<span class="pro-badge" id="proBadge">PRO</span></div>
-      <div class="sub">мини-приложение</div>
-    </div>
-  </div>
-  <div style="font-size:20px;font-weight:700;letter-spacing:2px;color:var(--muted)">•••</div>
-</div>
 
 <div class="month">
   <button class="nav-arrow" id="pv">‹</button>
@@ -208,7 +195,6 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
     <div><div class="num overtime" id="sExtra">0 ч · 0 ₽</div><div class="caption">Переработки</div></div>
   </div>
 </div>
-<div class="st auto" id="stRow" style="margin-bottom:14px"></div>
 
 <div class="calendar" id="calBox">
   <div class="wk"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
@@ -364,7 +350,7 @@ function syncCloudPro(save) {
 function updProUI() {
   const active = isProActive();
   cloudHint.classList.toggle('hide', active);
-  proBadge.classList.toggle('on', active);
+  proBadge?.classList.toggle('on', active);
   proPayFields.style.display = active ? 'block' : 'none';
   taxProTag.style.display = active ? 'none' : 'inline';
   rTax.disabled = !active;
@@ -436,6 +422,7 @@ async function startBuy(plan) {
               st.pro = true; st.proPlan = 'once'; st.proUntil = 0;
             }
             sv(); syncCloudPro(true); updProUI(); cm('m3'); haptic('ok');
+            if (adTimer) { clearInterval(adTimer); adTimer = null; }
             tgAlert(plan === 'month' ? '✅ PRO на 30 дней активен!' : '✅ PRO навсегда активен!');
           }
         });
@@ -552,12 +539,10 @@ function rn() {
     gr.appendChild(c);
   }
 
-  const cells = [
-    {v:d1, l:'День'}, {v:d2, l:'Ночь'}, {v:d3, l:'Сутки'}, {v:d1+d2+d3, l:'Всего'}
-  ].filter(x => x.v > 0 || x.l === 'Всего');
-  const row = document.getElementById('stRow');
-  row.innerHTML = cells.map(x => `<div><b>${x.v}</b><span>${x.l}</span></div>`).join('');
-  row.style.gridTemplateColumns = `repeat(${cells.length},1fr)`;
+  const sDEl = document.getElementById('sD');
+  const sTEl = document.getElementById('sT');
+  if (sDEl) sDEl.textContent = d1;
+  if (sTEl) sTEl.textContent = d1 + d2 + d3;
 
   const p = st.pay;
   let basePay = p.mode === 'hour'
@@ -580,8 +565,6 @@ function rn() {
     ? `Остаток (всего ${net.toLocaleString('ru-RU')} ₽)`
     : (p.tax && isProActive() ? 'На руки (после 13%)' : 'Итого за месяц');
   sExtra.textContent = `${oh} ч · ${extraPay.toLocaleString('ru-RU')} ₽`;
-  sD.textContent = d1;
-  sT.textContent = d1 + d2 + d3;
 
   const exp = document.getElementById('proExpHint');
   if (isProActive() && st.proPlan === 'month') {
@@ -655,6 +638,7 @@ vacBtn.onclick = () => setVacMode(!vacMode);
 otToggle.onclick = () => { haptic('light'); otSub.classList.toggle('on'); };
 payBox.onclick = () => openSetup();
 oc.onclick = () => openSetup();
+proHint2.onclick = () => openPro('money');
 
 document.querySelectorAll('[data-ot]').forEach(b => b.onclick = () => {
   haptic('medium');
@@ -809,7 +793,6 @@ otProHint.onclick = () => { cm('m1'); openPro('second'); };
 updProUI();
 updTh();
 window.addEventListener('load', updProUI);
-document.querySelector('.calendar')?.setAttribute('id', 'calBox');
 startAds();
 </script>
 </body>
