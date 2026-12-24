@@ -218,6 +218,17 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div class="ot-pro-hint" id="otProHint">💼 Ведёте две работы? Раздельный график → PRO</div>
   <div class="ot-sub" id="otSub"><button class="ot-btn" data-ot="4">+4ч</button><button class="ot-btn" data-ot="8">+8ч</button><button class="ot-btn" data-ot="12">+12ч</button><button class="ot-btn" data-ot="24">+24ч</button><button class="ot-btn del" data-ot="0">Убрать</button></div>
   <div class="op" style="margin-top:0"><div data-t="" style="grid-column:span 2">Очистить</div></div>
+  <button class="bt s" id="secToggle" style="margin-bottom:8px;display:none">💼 Второй график ▾</button>
+  <div id="secSub" style="display:none;margin-bottom:8px">
+    <div class="op" style="margin:0">
+      <div class="cD" data-s2="D">☀️ День</div>
+      <div class="cN" data-s2="N">🌙 Ночь</div>
+      <div class="cS" data-s2="S">🔥 Сутки</div>
+      <div class="cV" data-s2="V">🏠 Вых</div>
+      <div class="cU" data-s2="U">🌴 Отп</div>
+      <div data-s2="">Очистить</div>
+    </div>
+  </div>
   <textarea id="nt" rows="2" placeholder="Заметка..."></textarea>
   <div class="row"><button class="bt s" onclick="cm('m1')">Закрыть</button><button class="bt main" id="sn">Сохранить</button></div>
 </div></div>
@@ -244,6 +255,18 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div id="proPayFields" style="display:none">
     <div class="grid2"><div><span class="lbl">Перерыв мин/смена:</span><input type="number" id="rBreak" value="0"></div><div><span class="lbl">Ночная надбавка %:</span><input type="number" id="rNight" value="0"></div></div>
     <label style="display:flex;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="rHoliday"> Праздничные ×2</label>
+  </div>
+  <div id="proCsvBox" style="display:none;margin-top:6px">
+    <button class="bt s" id="csvBtn" style="width:100%">📤 Экспорт CSV за месяц</button>
+  </div>
+  <div id="proPartnerBox" style="display:none;margin-top:10px">
+    <span class="lbl">Партнёрский режим:</span>
+    <input type="text" id="partnerCodeInput" placeholder="Код партнёра" value="">
+    <div class="grid2">
+      <button class="bt s" id="copyMyCodeBtn">Скопировать мой код</button>
+      <button class="bt s" id="applyPartnerBtn">Применить код</button>
+    </div>
+    <div class="pro-note" id="partnerStatus" style="margin-top:6px"></div>
   </div>
   <div class="row" style="margin-top:10px"><button class="bt s" onclick="cm('m2')">Отмена</button><button class="bt main" id="ac">Применить</button></div>
   <button class="bt d" id="rs">Очистить всё</button>
@@ -319,10 +342,11 @@ function tgAlert(msg) {
 }
 
 const M = {D:['День','cD','☀️'],N:['Ночь','cN','🌙'],S:['Сутки','cS','🔥'],O:['Отсып','cO','💤'],V:['Вых','cV','🏠'],U:['Отп','cU','🌴']};
-const defaultState = {s:{},n:{},o:{},s2:{},pro:false,proPlan:null,proUntil:0,pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false,brk:0,night:0,holiday:false}};
+const defaultState = {s:{},n:{},o:{},s2:{},pro:false,proPlan:null,proUntil:0,partnerCode:'',partnerS:{},pay:{mode:'shift',rD:3000,rN:3500,rS:5500,rO:350,rH:300,hLen:12,sLen:24,bonus:0,adv:0,tax:false,brk:0,night:0,holiday:false}};
 let st = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('sm_mass_v1') || '{}'));
 if (!st.pay) st.pay = {...defaultState.pay};
 if (!st.s2) st.s2 = {};
+if (!st.partnerS) st.partnerS = {};
 
 let dk = localStorage.getItem('sm_th') ? localStorage.getItem('sm_th') === '1' : true;
 let cd = new Date(), sk = '', pt = ['D','D','V','V'], vacMode = false, vacStart = null, tx = 0, ty = 0, swiping = false, animLock = false;
@@ -340,11 +364,24 @@ function syncCloudPro(save) {
   if (!w || !w.CloudStorage) return;
   if (save) {
     w.CloudStorage.setItem('is_pro', isProActive() ? '1' : '0');
-    if (isProActive()) w.CloudStorage.setItem('data', JSON.stringify({s:st.s,n:st.n,o:st.o,pay:st.pay}));
+    if (isProActive()) w.CloudStorage.setItem('data', JSON.stringify({s:st.s,n:st.n,o:st.o,s2:st.s2,pay:st.pay}));
   } else {
     w.CloudStorage.getItem('is_pro', (err, val) => {
       if (!err && val === '1' && !isProActive()) { st.pro = true; sv(); updProUI(); }
     });
+    if (Object.keys(st.s).length === 0) {
+      w.CloudStorage.getItem('data', (err, val) => {
+        if (!err && val) {
+          try {
+            const d = JSON.parse(val);
+            if (d && d.s) {
+              st.s = d.s || {}; st.n = d.n || {}; st.o = d.o || {}; st.s2 = d.s2 || {}; st.pay = d.pay || st.pay;
+              sv(); updProUI(); updTh();
+            }
+          } catch (e) {}
+        }
+      });
+    }
   }
 }
 
@@ -353,9 +390,12 @@ function updProUI() {
   cloudHint.classList.toggle('hide', active);
   adInfo.classList.toggle('hide', active);
   proPayFields.style.display = active ? 'block' : 'none';
+  proCsvBox.style.display = active ? 'block' : 'none';
+  proPartnerBox.style.display = active ? 'block' : 'none';
   taxProTag.style.display = active ? 'none' : 'inline';
   rTax.disabled = !active;
   if (!active) rTax.checked = false;
+  secToggle.style.display = active ? 'flex' : 'none';
 }
 
 let proFocus = null;
@@ -535,6 +575,8 @@ function rn() {
       const hasOt = Boolean(st.o[k]);
       otSub.classList.toggle('on', hasOt);
       otProHint.classList.toggle('on', !isProActive());
+      secToggle.style.display = isProActive() ? 'flex' : 'none';
+      secSub.style.display = 'none';
       m1.classList.add('on');
     };
     gr.appendChild(c);
@@ -586,6 +628,55 @@ function rn() {
     }
     mh.classList.toggle('hide', has);
   } else mh.classList.add('hide');
+
+  const ps = document.getElementById('partnerStatus');
+  if (ps && isProActive()) {
+    const common = countCommonWeekends(y, m);
+    ps.textContent = common >= 0 ? `Общих выходных: ${common}` : 'Введите код партнёра, чтобы видеть общие выходные';
+  }
+}
+
+function countCommonWeekends(y, m) {
+  if (!st.partnerCode) return -1;
+  if (!st.partnerS || Object.keys(st.partnerS).length === 0) return 0;
+  const dm = new Date(y, m + 1, 0).getDate();
+  let cnt = 0;
+  for (let d = 1; d <= dm; d++) {
+    const k = fk(y, m, d);
+    if (st.s[k] === 'V' && st.partnerS[k] === 'V') cnt++;
+  }
+  return cnt;
+}
+
+function exportCSV() {
+  if (!isProActive()) { tgAlert('Экспорт CSV — в PRO'); openPro('csv'); return; }
+  const y = cd.getFullYear(), m = cd.getMonth(), dm = new Date(y, m + 1, 0).getDate();
+  const p = st.pay;
+  let rows = ['Дата;Тип;Переработка (ч);Заметка;Ставка;Сумма'];
+  let total = 0;
+  for (let d = 1; d <= dm; d++) {
+    const k = fk(y, m, d), tp = st.s[k], ov = Number(st.o[k] || 0), note = st.n[k] || '';
+    if (!tp && !ov) continue;
+    let rate = 0, sum = 0;
+    if (tp === 'D') rate = Number(p.rD || 0);
+    if (tp === 'N') rate = Number(p.rN || 0);
+    if (tp === 'S') rate = Number(p.rS || 0);
+    sum = rate + ov * Number(p.rO || 0);
+    total += sum;
+    const tpName = tp && M[tp] ? M[tp][0] : '';
+    rows.push(`${String(d).padStart(2,'0')}.${String(m+1).padStart(2,'0')}.${y};${tpName};${ov};${note.replace(/;/g, ',')};${rate};${sum}`);
+  }
+  rows.push(`Итого;;;;;${total}`);
+  const csv = '\uFEFF' + rows.join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `grafik_${y}-${String(m+1).padStart(2,'0')}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function slideMonth(dir) {
@@ -665,6 +756,16 @@ document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
   sv(); rn(); cm('m1');
 });
 
+document.querySelectorAll('[data-s2]').forEach(b => b.onclick = () => {
+  haptic('medium');
+  const t = b.dataset.s2;
+  if (!isProActive()) { tgAlert('Второй график — в PRO'); openPro('second'); return; }
+  if (t) st.s2[sk] = t; else delete st.s2[sk];
+  sv(); rn();
+});
+
+secToggle.onclick = () => { haptic('light'); secSub.style.display = secSub.style.display === 'none' ? 'block' : 'none'; };
+
 sn.onclick = () => {
   haptic('ok');
   const v = nt.value.trim();
@@ -719,6 +820,7 @@ function openSetup() {
   document.getElementById('rBreak').value = p.brk ?? 0;
   document.getElementById('rNight').value = p.night ?? 0;
   document.getElementById('rHoliday').checked = !!p.holiday;
+  document.getElementById('partnerCodeInput').value = st.partnerCode || '';
   togglePayFields(); rc();
   if (!sd.value) sd.value = fk(cd.getFullYear(), cd.getMonth(), 1);
   m2.classList.add('on');
@@ -791,6 +893,29 @@ document.querySelectorAll('.pro-card').forEach(c => {
   c.onclick = () => selectProCard(c.dataset.pro);
 });
 otProHint.onclick = () => { cm('m1'); openPro('second'); };
+
+csvBtn.onclick = exportCSV;
+
+copyMyCodeBtn.onclick = () => {
+  if (!isProActive()) { openPro('couple'); return; }
+  const code = 'MG' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  st.partnerCode = code; sv();
+  navigator.clipboard?.writeText(code);
+  tgAlert('Ваш код партнёра: ' + code + '\n(скопирован)');
+};
+
+applyPartnerBtn.onclick = () => {
+  if (!isProActive()) { openPro('couple'); return; }
+  const code = (document.getElementById('partnerCodeInput').value || '').trim().toUpperCase();
+  if (!code) { tgAlert('Введите код партнёра'); return; }
+  st.partnerCode = code; sv();
+  const raw = localStorage.getItem('partnerS_' + code);
+  if (raw) {
+    try { st.partnerS = JSON.parse(raw); } catch (e) { st.partnerS = {}; }
+  } else { st.partnerS = {}; }
+  sv(); rn();
+  tgAlert('Код партнёра сохранён. Общих выходных: ' + Math.max(0, countCommonWeekends(cd.getFullYear(), cd.getMonth())));
+};
 
 if (Object.keys(st.s).length === 0) {
   const t = new Date();
