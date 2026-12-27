@@ -271,9 +271,9 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
   <div id="proCsvBox" style="display:none;margin-top:6px">
     <button class="bt s" id="csvBtn" style="width:100%">📤 Экспорт CSV за месяц</button>
   </div>
-  <div id="proPartnerBox" style="display:none;margin-top:10px">
+  <div id="proPartnerBox" style="margin-top:10px">
     <span class="lbl">Партнёрский режим:</span>
-    <input type="text" id="partnerCodeInput" placeholder="Код партнёра" value="">
+    <input type="text" id="partnerCodeInput" placeholder="Код приглашения" value="">
     <div class="grid2">
       <button class="bt s" id="copyMyCodeBtn">Скопировать мой код</button>
       <button class="bt s" id="applyPartnerBtn">Применить код</button>
@@ -416,7 +416,6 @@ function updProUI() {
   adInfo.classList.toggle('hide', active);
   proPayFields.style.display = active ? 'block' : 'none';
   proCsvBox.style.display = active ? 'block' : 'none';
-  proPartnerBox.style.display = active ? 'block' : 'none';
   taxProTag.style.display = active ? 'none' : 'inline';
   rTax.disabled = !active;
   if (!active) rTax.checked = false;
@@ -424,6 +423,7 @@ function updProUI() {
   g2Btn.textContent = active ? 'График 2' : 'График 2 🔒';
   twoPay.style.display = active ? 'grid' : 'none';
   if (!active && cur === 2) { cur = 1; localStorage.setItem('sm_cur', '1'); }
+  copyMyCodeBtn.textContent = active ? 'Скопировать мой код' : 'Код — в PRO 🔒';
 }
 
 let proFocus = null;
@@ -677,14 +677,19 @@ function rn() {
   } else mh.classList.add('hide');
 
   const ps = document.getElementById('partnerStatus');
-  if (ps && isProActive()) {
-    const common = countCommonWeekends(y, m);
-    ps.textContent = common >= 0 ? `Общих выходных: ${common}` : 'Введите код партнёра, чтобы видеть общие выходные';
+  if (ps) {
+    if (st.partnerCode && st.partnerS && Object.keys(st.partnerS).length > 0) {
+      const common = countCommonWeekends(y, m);
+      ps.textContent = `Общих выходных: ${common}`;
+    } else if (isProActive()) {
+      ps.textContent = 'Скопируйте код и отправьте партнёру';
+    } else {
+      ps.textContent = 'Введите код приглашения от партнёра (PRO)';
+    }
   }
 }
 
 function countCommonWeekends(y, m) {
-  if (!st.partnerCode) return -1;
   if (!st.partnerS || Object.keys(st.partnerS).length === 0) return 0;
   const dm = new Date(y, m + 1, 0).getDate();
   let cnt = 0;
@@ -949,24 +954,27 @@ otProHint.onclick = () => { cm('m1'); openPro('second'); };
 csvBtn.onclick = exportCSV;
 
 copyMyCodeBtn.onclick = () => {
-  if (!isProActive()) { openPro('couple'); return; }
+  if (!isProActive()) {
+    tgAlert('Код приглашения создаёт владелец PRO. Оформите PRO, чтобы пригласить партнёра.');
+    openPro('couple');
+    return;
+  }
   const code = 'MG' + Math.random().toString(36).slice(2, 8).toUpperCase();
   st.partnerCode = code; sv();
   navigator.clipboard?.writeText(code);
-  tgAlert('Ваш код партнёра: ' + code + '\n(скопирован)');
+  tgAlert('Ваш код приглашения: ' + code + '\nОтправьте партнёру — он введёт его у себя (даже без PRO).');
 };
 
 applyPartnerBtn.onclick = () => {
-  if (!isProActive()) { openPro('couple'); return; }
   const code = (document.getElementById('partnerCodeInput').value || '').trim().toUpperCase();
-  if (!code) { tgAlert('Введите код партнёра'); return; }
-  st.partnerCode = code; sv();
+  if (!code) { tgAlert('Введите код приглашения'); return; }
+  st.partnerCode = code;
   const raw = localStorage.getItem('partnerS_' + code);
   if (raw) {
     try { st.partnerS = JSON.parse(raw); } catch (e) { st.partnerS = {}; }
   } else { st.partnerS = {}; }
   sv(); rn();
-  tgAlert('Код партнёра сохранён. Общих выходных: ' + Math.max(0, countCommonWeekends(cd.getFullYear(), cd.getMonth())));
+  tgAlert('Код принят. Общих выходных: ' + Math.max(0, countCommonWeekends(cd.getFullYear(), cd.getMonth())) + '\n(Просмотр общих выходных доступен и без PRO.)');
 };
 
 function setGrid(n) {
@@ -993,13 +1001,7 @@ if (Object.keys(st.s).length === 0 && Object.keys(st.s2).length === 0) {
   Object.keys(demo).forEach(d => { st.s[fk(y, m, Number(d))] = demo[d]; });
   sv();
 }
-try {
-  const uid = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user && window.Telegram.WebApp.initDataUnsafe.user.id;
-  if (uid === 146364529999) {
-    if (!st.pro) { st.pro = true; st.proPlan = 'once'; st.proUntil = 0; sv(); }
-  }
-} catch (e) {}
-  
+
 updProUI();
 g1Btn.classList.toggle('on', cur === 1);
 g2Btn.classList.toggle('on', cur === 2);
