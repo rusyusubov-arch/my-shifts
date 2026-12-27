@@ -313,6 +313,7 @@ input[type="checkbox"]{-webkit-appearance:checkbox;appearance:checkbox;width:18p
 <script>
 const ADSGRAM_BLOCK_ID = 'int-68042';
 const STARS_API_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
+const WORKER_URL = 'https://' + 'shifts-pay.rus-yusubov.workers.dev';
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const AD_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -371,7 +372,16 @@ let cur = Number(localStorage.getItem('sm_cur') || '1');
 if (cur !== 2) cur = 1;
 let cd = new Date(), sk = '', pt = ['D','D','V','V'], vacMode = false, vacStart = null, tx = 0, ty = 0, swiping = false, animLock = false;
 const fk = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const sv = () => localStorage.setItem('sm_mass_v1', JSON.stringify(st));
+const sv = () => {
+  localStorage.setItem('sm_mass_v1', JSON.stringify(st));
+  if (st.partnerCode && isProActive()) {
+    fetch(WORKER_URL + '/partner-save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: st.partnerCode, schedule: st.s })
+    }).catch(() => {});
+  }
+};
 const cm = i => { haptic('light'); document.getElementById(i).classList.remove('on'); };
 
 const D = () => cur === 2 ? st.s2 : st.s;
@@ -965,28 +975,35 @@ otProHint.onclick = () => { cm('m1'); openPro('second'); };
 
 csvBtn.onclick = exportCSV;
 
-copyMyCodeBtn.onclick = () => {
+copyMyCodeBtn.onclick = async () => {
   if (!isProActive()) {
     tgAlert('Код приглашения создаёт владелец PRO. Оформите PRO, чтобы пригласить партнёра.');
     openPro('couple');
     return;
   }
   const code = 'MG' + Math.random().toString(36).slice(2, 8).toUpperCase();
-  st.partnerCode = code;
-  localStorage.setItem('partnerS_' + code, JSON.stringify(st.s));
-  sv();
+  st.partnerCode = code; sv();
+  try {
+    await fetch(WORKER_URL + '/partner-save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, schedule: st.s })
+    });
+  } catch (e) {}
   navigator.clipboard?.writeText(code);
   tgAlert('Ваш код приглашения: ' + code + '\nОтправьте партнёру — он введёт его у себя (даже без PRO).');
 };
 
-applyPartnerBtn.onclick = () => {
+applyPartnerBtn.onclick = async () => {
   const code = (document.getElementById('partnerCodeInput').value || '').trim().toUpperCase();
   if (!code) { tgAlert('Введите код приглашения'); return; }
   st.partnerCode = code;
-  const raw = localStorage.getItem('partnerS_' + code);
-  if (raw) {
-    try { st.partnerS = JSON.parse(raw); } catch (e) { st.partnerS = {}; }
-  } else { st.partnerS = {}; }
+  try {
+    const res = await fetch(WORKER_URL + '/partner-get?code=' + encodeURIComponent(code));
+    const data = await res.json();
+    if (data.schedule) st.partnerS = data.schedule;
+    else st.partnerS = {};
+  } catch (e) { st.partnerS = {}; }
   sv(); rn();
   tgAlert('Код принят. Общих выходных: ' + Math.max(0, countCommonWeekends(cd.getFullYear(), cd.getMonth())) + '\n(Просмотр общих выходных доступен и без PRO.)');
 };
